@@ -11,7 +11,9 @@
 | Coordinates system | 11 | Hyperbolic mode |
 | Coordinates system | 10 | Defaults on linear mode |
 
-* Angles in radians
+* Angles in radians (expect in the raspberry script where they can be expressed in degrees, as specified by the docstrings)
+* Numbers in fixed-point format, with Q7.24 format (1 sign bit, 7 whole part bit and 24 decimal part bits), 2's complement
+OLD FORMAT:
 * Numbers in fixed-point format, with Q1.30 format (1 sign bit, 1 whole part bit and 30 decimal part bits), 2's complement
     * Ne jamais dépasser 1.9999... dans aucun cas (donc x + ... / y + ... / z + ...)
     => Essayer de rester < 0.66 pour les éléments des fractions
@@ -43,7 +45,7 @@
 	- Réduction de quadrant
 	- Negate the values en vectoring
 	- Initialize "implicit" values (genre y à 0, x à K, ce genre de trucs)
-- Change number format to Q7.24 (Maëlle)
+- DONE : Change number format to Q7.24 (Maëlle)
 - Performance measurements (A deux, ce jeudi)
 - Ecrire les cas dans le script Raspberry (Maëlle)
 - DONE : Reduce iteration number from 32 to 16

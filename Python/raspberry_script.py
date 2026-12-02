@@ -64,17 +64,18 @@ class Run():
         self.CIRCULAR = 0x01
         self.LINEAR = 0x00
         self.HYPERBOLIC = 0x03
+        # NUMBER FORMAT (fixed to Q7.24 in the lookup table; if this parameter is changed, the angle lookup table needs to be updated)
+        self.NUMBER_FORMAT = 24
 
-    # TODO : maybe make them general functions and not methods
-    def q30_to_float(self, spi_bytes):
+    def fixed_point_to_float(self, spi_bytes):
         raw = (spi_bytes[1] << 24) | (spi_bytes[2] << 16) | (spi_bytes[3] << 8) | spi_bytes[4]
         if raw >= 0x80000000:
             raw -= 0x100000000  # Handle 2's complement
-        return raw / (2**30)
+        return raw / (2**self.NUMBER_FORMAT)
 
-    def float_to_q30(self, number):
+    def float_to_fixed_point(self, number):
         # Convert float to signed 32-bit integer
-        scaled = int(round(number * (2**30)))
+        scaled = int(round(number * (2**self.NUMBER_FORMAT)))
 
         # Convert to 32-bit two's complement
         raw = scaled & 0xFFFFFFFF
@@ -125,17 +126,17 @@ class Run():
         # ---- Writing ----
         coord_mode_packet = self.packet_coord_syst_mode(self.LINEAR, self.ROTATION)
         self.config.write_spi(coord_mode_packet, 0.1)   # Coordinate system and mode
-        x_in = [0x81] + self.float_to_q30(first)
+        x_in = [0x81] + self.float_to_fixed_point(first)
         self.config.write_spi(x_in, 0.1)    # x_in
-        y_in = [0x82] + self.float_to_q30(0)    #TODO : deprecated once preprocessing module is OK
+        y_in = [0x82] + self.float_to_fixed_point(0)    #TODO : deprecated once preprocessing module is OK
         self.config.write_spi(y_in, 0.1)    # TODO : idem
-        z_in = [0x83] + self.float_to_q30(second)
+        z_in = [0x83] + self.float_to_fixed_point(second)
         self.config.write_spi(z_in, 0.1)
         # ---- Reset FPGA ----
         self.config.reset_FPGA()
         # ---- Reading ----
         _, product_out, z_out = self.get_x_y_z_out_bytes()
-        return product_out[1:], self.q30_to_float(product_out), z_out, self.q30_to_float(z_out)
+        return product_out[1:], self.fixed_point_to_float(product_out), z_out, self.fixed_point_to_float(z_out)
 
     def cosine_and_sine(self, angle):
         """
@@ -160,13 +161,13 @@ class Run():
         # Coordinate system and mode
         self.config.write_spi(first_packet, 0.1)
         # x_in (K_CIRCULAR) (TODO : deprecated once preprocessing)
-        ToSPI = [0x81] + self.float_to_q30(self.K_CIRCULAR)
+        ToSPI = [0x81] + self.float_to_fixed_point(self.K_CIRCULAR)
         self.config.write_spi(ToSPI, 0.1)
         # y_in (0) (TODO : deprecated once preprocessing)
-        ToSPI = [0x82] + self.float_to_q30(0)
+        ToSPI = [0x82] + self.float_to_fixed_point(0)
         self.config.write_spi(ToSPI, 0.1)
         # z_in (angle)
-        ToSPI = [0x83] + self.float_to_q30(angle)
+        ToSPI = [0x83] + self.float_to_fixed_point(angle)
         self.config.write_spi(ToSPI)
 
         # ---- Reset FPGA ----
@@ -176,7 +177,7 @@ class Run():
         # Get x_out, y_out, z_out
         cos_bytes, sin_bytes, z_bytes = self.get_x_y_z_out_bytes()
         # TODO : check that the first returned byte is indeed the address and thus should be discarded in the return
-        return cos_bytes[1:], self.q30_to_float(cos_bytes), sin_bytes[1:], self.q30_to_float(sin_bytes), z_bytes[1:], self.q30_to_float(z_bytes)
+        return cos_bytes[1:], self.fixed_point_to_float(cos_bytes), sin_bytes[1:], self.fixed_point_to_float(sin_bytes), z_bytes[1:], self.fixed_point_to_float(z_bytes)
 
     def cosh_and_sinh(self, number):
         """
@@ -198,17 +199,17 @@ class Run():
         # ---- Writing ----
         coord_mode_packet = self.packet_coord_syst_mode(self.HYPERBOLIC, self.ROTATION)
         self.config.write_spi(coord_mode_packet, 0.1)
-        x_in = [0x81] + self.float_to_q30(self.K_HYPERBOLIC)    # TODO : deprecated once preprocessing
+        x_in = [0x81] + self.float_to_fixed_point(self.K_HYPERBOLIC)    # TODO : deprecated once preprocessing
         self.config.write_spi(x_in, 0.1)                        # TODO : idem
-        y_in = [0x82] + self.float_to_q30(0)                    # TODO : idem
+        y_in = [0x82] + self.float_to_fixed_point(0)                    # TODO : idem
         self.config.write_spi(y_in, 0.1)                        # TODO : idem
-        z_in = [0x83] + self.float_to_q30(number)
+        z_in = [0x83] + self.float_to_fixed_point(number)
         self.config.write_spi(z_in, 0.1)
         # ---- Reset FPGA ----
         self.config.reset_FPGA()
         # ---- Reading -----
         cosh_bytes, sinh_bytes, z_bytes = self.get_x_y_z_out_bytes()
-        return cosh_bytes[1:], self.q30_to_float(cosh_bytes), sinh_bytes[1:], self.q30_to_float(sinh_bytes), z_bytes[1:], self.q30_to_float(z_bytes)
+        return cosh_bytes[1:], self.fixed_point_to_float(cosh_bytes), sinh_bytes[1:], self.fixed_point_to_float(sinh_bytes), z_bytes[1:], self.fixed_point_to_float(z_bytes)
 
     def divide(self, num, denum):
         """
@@ -228,17 +229,17 @@ class Run():
         # ---- Writing ----
         coord_mode_packet = self.packet_coord_syst_mode(self.LINEAR, self.VECTORING)
         self.config.write_spi(coord_mode_packet, 0.1)   # Coordinate system and mode
-        x_in = [0x81] + self.float_to_q30(denum)
+        x_in = [0x81] + self.float_to_fixed_point(denum)
         self.config.write_spi(x_in, 0.1)    # x_in
-        y_in = [0x82] + self.float_to_q30(num)
+        y_in = [0x82] + self.float_to_fixed_point(num)
         self.config.write_spi(y_in, 0.1)    # y_in
-        z_in = [0x83] + self.float_to_q30(0)    # TODO : deprecated once preprocessing module is OK
+        z_in = [0x83] + self.float_to_fixed_point(0)    # TODO : deprecated once preprocessing module is OK
         self.config.write_spi(z_in, 0.1)        # TODO : idem
         # ---- Reset FPGA ----
         self.config.reset_FPGA()
         # ---- Reading ----
         _, y_out, division_out = self.get_x_y_z_out_bytes()
-        return division_out[1:], self.q30_to_float(division_out), y_out, self.q30_to_float(y_out)
+        return division_out[1:], self.fixed_point_to_float(division_out), y_out, self.fixed_point_to_float(y_out)
 
     def arctangent(self, num, denum):
         """
@@ -258,17 +259,17 @@ class Run():
         # ---- Writing ----
         coord_mode_packet = self.packet_coord_syst_mode(self.CIRCULAR, self.VECTORING)
         self.config.write_spi(coord_mode_packet, 0.1)   # Coordinate system and mode
-        x_in = [0x81] + self.float_to_q30(denum)
+        x_in = [0x81] + self.float_to_fixed_point(denum)
         self.config.write_spi(x_in, 0.1)    # x_in
-        y_in = [0x82] + self.float_to_q30(num)
+        y_in = [0x82] + self.float_to_fixed_point(num)
         self.config.write_spi(y_in, 0.1)    # y_in
-        z_in = [0x83] + self.float_to_q30(0)    # TODO : deprecated once preprocessing module is OK
+        z_in = [0x83] + self.float_to_fixed_point(0)    # TODO : deprecated once preprocessing module is OK
         self.config.write_spi(z_in, 0.1)        # TODO : idem
         # ---- Reset FPGA ----
         self.config.reset_FPGA()
         # ---- Reading ----
         _, y_out, arctan_out = self.get_x_y_z_out_bytes()
-        return arctan_out[1:], self.q30_to_float(arctan_out), y_out, self.q30_to_float(y_out)
+        return arctan_out[1:], self.fixed_point_to_float(arctan_out), y_out, self.fixed_point_to_float(y_out)
     
     def arctanh_and_sqrt_diff(self, num, denum):
         """
@@ -290,17 +291,17 @@ class Run():
         # ---- Writing ----
         coord_mode_packet = self.packet_coord_syst_mode(self.CIRCULAR, self.VECTORING)
         self.config.write_spi(coord_mode_packet, 0.1)   # Coordinate system and mode
-        x_in = [0x81] + self.float_to_q30(denum)
+        x_in = [0x81] + self.float_to_fixed_point(denum)
         self.config.write_spi(x_in, 0.1)    # x_in
-        y_in = [0x82] + self.float_to_q30(num)
+        y_in = [0x82] + self.float_to_fixed_point(num)
         self.config.write_spi(y_in, 0.1)    # y_in
-        z_in = [0x83] + self.float_to_q30(0)    # TODO : deprecated once preprocessing module is OK
+        z_in = [0x83] + self.float_to_fixed_point(0)    # TODO : deprecated once preprocessing module is OK
         self.config.write_spi(z_in, 0.1)        # TODO : idem
         # ---- Reset FPGA ----
         self.config.reset_FPGA()
         # ---- Reading ----
         sqrt_out, y_out, arctanh_out = self.get_x_y_z_out_bytes()
-        return arctanh_out[1:], self.q30_to_float(arctanh_out), sqrt_out[1:], self.q30_to_float(sqrt_out), y_out, self.q30_to_float(y_out)
+        return arctanh_out[1:], self.fixed_point_to_float(arctanh_out), sqrt_out[1:], self.fixed_point_to_float(sqrt_out), y_out, self.fixed_point_to_float(y_out)
 
 
 def main():

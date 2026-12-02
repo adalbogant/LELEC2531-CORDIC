@@ -10,9 +10,23 @@ function signed [31:0] to_q30(input real val);
     end
 endfunction
 
+function signed [31:0] to_q24(input real val);
+    real scaled;
+    begin
+        scaled = val * 16_777_216.0; // * 2^24
+        to_q24 = $rtoi(scaled);
+    end
+endfunction
+
 function real from_q30(input signed [31:0] val);
     begin
         from_q30 = val / 1_073_741_824.0; // 2^30
+    end
+endfunction
+
+function real from_q24(input signed [31:0] val);
+    begin
+        from_q24 = val / 16_777_216.0; // 2^24
     end
 endfunction
 
@@ -55,9 +69,9 @@ task test;
 
     begin
         @(negedge clk)
-        x_init = to_q30(test_x);
-        y_init = to_q30(test_y);
-        z_init = to_q30(test_z);
+        x_init = to_q24(test_x);
+        y_init = to_q24(test_y);
+        z_init = to_q24(test_z);
         mode = test_mode;
         coord_syst = test_coord_syst;
         start = 1'b1;
@@ -70,48 +84,48 @@ task test;
         #1;
         case (to_test)
             3'b111: begin
-                if ((abs_real(from_q30(x_out) - expected_x) <= tolerance) &&
-                    (abs_real(from_q30(y_out) - expected_y) <= tolerance) &&
-                    (abs_real(from_q30(z_out) - expected_z) <= tolerance))
+                if ((abs_real(from_q24(x_out) - expected_x) <= tolerance) &&
+                    (abs_real(from_q24(y_out) - expected_y) <= tolerance) &&
+                    (abs_real(from_q24(z_out) - expected_z) <= tolerance))
                     $display("PASS | x=%f y=%f z=%f mode=%b coord_syst=%b| x_out=%f, y_out=%f, z_out=%f",
                             test_x, test_y, test_z, test_mode, test_coord_syst, 
-                            from_q30(x_out), from_q30(y_out), from_q30(z_out));
+                            from_q24(x_out), from_q24(y_out), from_q24(z_out));
                 else
                     $display("FAIL | x=%f y=%f z=%f mode=%b coord_syst=%b| x_out=%f (expected %f), y_out=%f (expected %f), z_out=%f (expected %f)",
                             test_x, test_y, test_z, test_mode, test_coord_syst, 
-                            from_q30(x_out), expected_x, from_q30(y_out), expected_y, from_q30(z_out), expected_z);
+                            from_q24(x_out), expected_x, from_q24(y_out), expected_y, from_q24(z_out), expected_z);
             end
             3'b001: begin
-                if ((abs_real(from_q30(z_out) - expected_z) <= tolerance))
+                if ((abs_real(from_q24(z_out) - expected_z) <= tolerance))
                     $display("PASS | x=%f y=%f z=%f mode=%b coord_syst=%b| x_out=%f, y_out=%f, z_out=%f",
                             test_x, test_y, test_z, test_mode, test_coord_syst, 
-                            from_q30(x_out), from_q30(y_out), from_q30(z_out));
+                            from_q24(x_out), from_q24(y_out), from_q24(z_out));
                 else
                     $display("FAIL | x=%f y=%f z=%f mode=%b coord_syst=%b| z_out=%f (expected %f)",
                             test_x, test_y, test_z, test_mode, test_coord_syst, 
-                            from_q30(z_out), expected_z);
+                            from_q24(z_out), expected_z);
             end
             3'b010:begin
-                if ((abs_real(from_q30(y_out) - expected_y) <= tolerance))
+                if ((abs_real(from_q24(y_out) - expected_y) <= tolerance))
                     $display("PASS | x=%f y=%f z=%f mode=%b coord_syst=%b| x_out=%f, y_out=%f, z_out=%f",
                             test_x, test_y, test_z, test_mode, test_coord_syst, 
-                            from_q30(x_out), from_q30(y_out), from_q30(z_out));
+                            from_q24(x_out), from_q24(y_out), from_q24(z_out));
                 else
                     $display("FAIL | x=%f y=%f z=%f mode=%b coord_syst=%b| y_out=%f (expected %f)",
                             test_x, test_y, test_z, test_mode, test_coord_syst, 
-                            from_q30(y_out), expected_y);
+                            from_q24(y_out), expected_y);
             end
             default:begin
-                if ((abs_real(from_q30(x_out) - expected_x) <= tolerance) &&
-                    (abs_real(from_q30(y_out) - expected_y) <= tolerance) &&
-                    (abs_real(from_q30(z_out) - expected_z) <= tolerance))
+                if ((abs_real(from_q24(x_out) - expected_x) <= tolerance) &&
+                    (abs_real(from_q24(y_out) - expected_y) <= tolerance) &&
+                    (abs_real(from_q24(z_out) - expected_z) <= tolerance))
                     $display("PASS | x=%f y=%f z=%f mode=%b coord_syst=%b| x_out=%f, y_out=%f, z_out=%f",
                             test_x, test_y, test_z, test_mode, test_coord_syst, 
-                            from_q30(x_out), from_q30(y_out), from_q30(z_out));
+                            from_q24(x_out), from_q24(y_out), from_q24(z_out));
                 else
                     $display("FAIL | x=%f y=%f z=%f mode=%b coord_syst=%b| x_out=%f (expected %f), y_out=%f (expected %f), z_out=%f (expected %f)",
                             test_x, test_y, test_z, test_mode, test_coord_syst, 
-                            from_q30(x_out), expected_x, from_q30(y_out), expected_y, from_q30(z_out), expected_z);
+                            from_q24(x_out), expected_x, from_q24(y_out), expected_y, from_q24(z_out), expected_z);
             end
         endcase
         
