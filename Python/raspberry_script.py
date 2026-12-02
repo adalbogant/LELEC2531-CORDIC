@@ -4,6 +4,7 @@ import spidev
 
 
 ARM_RESET_PIN = 19 # Pin 4 of the connector = BCM19 = GPIO[1]
+PI = 3.14159265358979323846
 
 class Configuration():
     def __init__(self, arm_reset_pin):
@@ -88,6 +89,9 @@ class Run():
 
         return byte_value
 
+    def convert_to_radian(self, angle):
+        return angle * PI / 180
+
     def packet_coord_syst_mode(self, coord_syst, mode):
         # Return first packet: write coord_syst and mode at address 0x400
         # Mode is either 0x00 (rotation) or 0x01 (vectoring) (see attributes)
@@ -138,7 +142,7 @@ class Run():
         Return the cosine(angle), sine(angle) and final value of z at the end of the CORDIC iteration (we should be as close to zero as possible), 
         as raw bytes then as value (raw_byte_cosine, cosine, raw_byte_sine, sine, raw_byte_z, z)
 
-        :param float angle: Angle (in radians) for which (co)sine should be computed
+        :param float angle: Angle (in degrees) for which (co)sine should be computed
         :returns:
             - cos_bytes (list)  : the four bytes representing the computed cosine in fixed-point (first bit is the sign, second in the whole part and 30 last are the decimal part)
             - cos       (float) : float value of the computed cosine
@@ -147,11 +151,10 @@ class Run():
             - z_bytes   (list)  : the four bytes representing the final value of z in fixed-point
             - z         (float) : float value of z (should be as close to zero as possible)
         """
-        # Angle in radians
-        # TODO : angle in degrees with implicit conversion?
+        # Angle in degree
+        angle = self.convert_to_radian(angle)
         # ---- Reset FPGA ----
         self.config.reset_FPGA()
-
         # ---- Writing ----
         first_packet = self.packet_coord_syst_mode(self.CIRCULAR, self.ROTATION)
         # Coordinate system and mode
@@ -175,12 +178,12 @@ class Run():
         # TODO : check that the first returned byte is indeed the address and thus should be discarded in the return
         return cos_bytes[1:], self.q30_to_float(cos_bytes), sin_bytes[1:], self.q30_to_float(sin_bytes), z_bytes[1:], self.q30_to_float(z_bytes)
 
-    def cosh_and_sinh(self, angle):
+    def cosh_and_sinh(self, number):
         """
-        Return the hyperbolic cosine(angle), hyperbolic sine(angle) and final value of z at the end of the CORDIC iteration (we should be as close to zero as possible), 
+        Return the hyperbolic cosine(number), hyperbolic sine(number) and final value of z at the end of the CORDIC iteration (we should be as close to zero as possible), 
         as raw bytes then as value (raw_byte_cosh, cosh, raw_byte_sinh, sinh, raw_byte_z, z)
 
-        :param float angle: Angle (in radians) for which (co)sine should be computed
+        :param float number: Number for which (co)sine should be computed
         :returns:
             - cosh_bytes (list)  : the four bytes representing the computed hyperbolic cosine in fixed-point (first bit is the sign, second in the whole part and 30 last are the decimal part)
             - cosh       (float) : float value of the computed hyperbolic cosine
@@ -199,7 +202,7 @@ class Run():
         self.config.write_spi(x_in, 0.1)                        # TODO : idem
         y_in = [0x82] + self.float_to_q30(0)                    # TODO : idem
         self.config.write_spi(y_in, 0.1)                        # TODO : idem
-        z_in = [0x83] + self.float_to_q30(angle)
+        z_in = [0x83] + self.float_to_q30(number)
         self.config.write_spi(z_in, 0.1)
         # ---- Reset FPGA ----
         self.config.reset_FPGA()
@@ -268,8 +271,6 @@ class Run():
         return arctan_out[1:], self.q30_to_float(arctan_out), y_out, self.q30_to_float(y_out)
     
     def arctanh_and_sqrt_diff(self, num, denum):
-        # Compute the tanh^(-1)(num / denum)
-        # Compute sqrt(denum² - num²) / K', where K' is the hyperbolic constant for cordic
         """
         Return the arctanh(num/denum), sqrt(denum²-num²)/K_HYPERBOLIC and final value of y at the end of the CORDIC iteration (we should be as close to zero as possible), 
         as raw bytes then as value (raw_byte_arctanh, arctanh, raw_byte_sqrt, sqrt, raw_byte_y, y)
@@ -310,10 +311,40 @@ def main():
 
     # ---- Run configurations ----
     # cosine and sine of 30°
-    cos_byte, cos, sin_byte, sin, z_byte, z = run_pgm.cosine_and_sine(0.523599)
+    cos_byte, cos, sin_byte, sin, z_byte, z = run_pgm.cosine_and_sine(30)
     print(f"cos(30°) = {cos:.6f} (expected : 0.866025)")
     print(f"sin(30°) = {sin:.6f} (expected : 0.5)")
     print(f"Final z value : {z}")
+
+    # cosine and sine of 150° (TODO after preprocessing)
+    # cosine and sine of -150° (TODO after preprocessing)
+    # cosine and sine of 900° (= 180°) (TODO after preprocessing)
+    # cosine and sine of 0°
+
+    # arctan of 1
+    # arctan of 2
+    # arctan of -1
+    # arctan of -50 (TODO after preprocessing)
+
+    # product of 0.5 and 0.5
+    # product of 0 and 1
+    # product of -1 and 0.5
+    # product of -0.6 and -0.7
+
+    # quotient of 0.5 over 1.5
+    # quotient of -0.5 over -0.25
+    # quotient of 0.3 over -1
+    # quotient of 1 over 0
+
+    # cosh and sinh of 0
+    # cosh and sinh of 0.5
+    # cosh and sinh of -0.5
+    # cosh and sinh of 5 (TODO after number format)
+
+    # arctanh of -0.6
+    # arctanh of 0.7
+    # sqrt of (3²-0²)/K_HYPERBOLIC
+    # sqrt of (0²-1²)/K_HYPERBOLIC (TODO : WHAT HAPPENS IF NEGATIVE NUMBER)
 
     # --- Final reset ----
     config.reset_FPGA(0.1, 0.0)

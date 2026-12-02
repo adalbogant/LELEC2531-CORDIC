@@ -29,9 +29,24 @@
 	________________________________________________________ */
 
 ### Potentielles améliorations
+* !!! WHAT HAPPENS IF DIVIDE BY 0 ?? IF NEGATIVE NUMBER -> preprocessing
+* Transformer le number format vers Q7.24
 * 3 LUTs pour z (une pour 2^-i en linéaire) VS calculer le deuxième input de z en mode linéaire on-the-fly
 * Fusionner le résultat de la LUT pour linéaire, ciruclar et hyperbolic après i=10
 * Restreindre l'angle entre -45° et 45° (et assurer l'angle entre -99.7° et 99.7°)
 * On considère pour le moment que l'input x est déjà K en cas rotation circulaire ; ajouter un mécanisme de sélection des inputs corrects selon l'opération à effectuer
 * Peut-être étendre le nombre de bit de la partie entière pour éviter les overflows durant les itérations
 
+# Organisation
+## Absolument
+- Preprocessing Unit (Maëlle)
+	- Réduction de quadrant
+	- Negate the values en vectoring
+	- Initialize "implicit" values (genre y à 0, x à K, ce genre de trucs)
+- Change number format to Q7.24 (Maëlle)
+- Performance measurements (A deux, ce jeudi)
+- Ecrire les cas dans le script Raspberry (Maëlle)
+- Reduce iteration number from 32 to 16
+- Trouver / demander comment faire à la présentation puisque pas le wifi
+## If time allows
+- Pipelined architecture

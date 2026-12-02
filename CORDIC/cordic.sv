@@ -1,4 +1,4 @@
-module cordic (input logic clk, rst, start,
+module cordic #(parameter NB_ITER=16) (input logic clk, rst, start,
               input logic signed [31:0] x_init, y_init, z_init,
               input logic mode,
               input logic [1:0] coord_syst,
@@ -18,7 +18,7 @@ logic [1:0] coord_syst_reg;
 logic enable_cfg, enable_reg, select_init;
 logic [4:0] iter_idx;
 
-FSM_control_unit FSM_CU(
+FSM_control_unit #(.NB_ITER(NB_ITER)) FSM_CU(
     .clk(clk), .rst(rst), .start(start),
     .coord_syst(coord_syst_reg),
     .enable_cfg(enable_cfg), .enable_reg(enable_reg), .select_init(select_init),

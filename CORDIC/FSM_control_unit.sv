@@ -1,10 +1,10 @@
-module FSM_control_unit(input logic clk, rst, start,
+module FSM_control_unit #(parameter NB_ITER=16)(input logic clk, rst, start,
                         input logic [1:0] coord_syst,
                         output logic enable_cfg, enable_reg, select_init,
                         output logic [4:0] iter_idx,
                         output logic done);
 
-// !! iter_idx commence à 1 en hyperbolique
+// !! iter_idx starts at 1 in hyperbolic
 typedef enum logic [1:0] {IDLE, LOAD, COMPUTE, DONE} statetype;
 statetype state, nextstate;
 
@@ -12,7 +12,7 @@ logic [4:0] iter_number;
 logic is_last_iter;
 logic repeated;             // Indicate if we need to repeat the next iteration (hyperbolic mode)
 
-assign is_last_iter = (iter_number == 5'd31);
+assign is_last_iter = (iter_number == (NB_ITER - 1));
 
 always_ff @(posedge clk, posedge rst)
     if (rst) begin
@@ -60,7 +60,7 @@ begin
         end
         LOAD: nextstate = COMPUTE;
         COMPUTE: begin
-            if (is_last_iter)    nextstate = DONE;       // TODO : est-ce que le check est au début ou à la fin de l'itération
+            if (is_last_iter)    nextstate = DONE;
             else                 nextstate = COMPUTE;
         end
         DONE: nextstate = IDLE;

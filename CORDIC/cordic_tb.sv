@@ -24,8 +24,8 @@ endfunction
 
 localparam real K_CIRC = 0.607252935009;
 localparam real K_HYPERBOLIC = 1.205136358446;
-localparam real TOL = 0.00001;
-localparam real TOL_HYPERBOLIC = 0.005;
+localparam real TOL = 0.0001;
+localparam real TOL_HYPERBOLIC = 0.05;
 
 logic clk, rst, start;
 logic signed [31:0] x_init, y_init, z_init;
@@ -35,7 +35,7 @@ logic signed [31:0] x_out, y_out, z_out;
 logic done;
 
 
-cordic dut(
+cordic #(.NB_ITER(16)) dut(
     .clk(clk), .rst(rst), .start(start),
     .x_init(x_init), .y_init(y_init), .z_init(z_init),
     .mode(mode), .coord_syst(coord_syst),
