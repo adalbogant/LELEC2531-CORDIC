@@ -46,7 +46,7 @@
 - Change number format to Q7.24 (Maëlle)
 - Performance measurements (A deux, ce jeudi)
 - Ecrire les cas dans le script Raspberry (Maëlle)
-- Reduce iteration number from 32 to 16
+- DONE : Reduce iteration number from 32 to 16
 - Trouver / demander comment faire à la présentation puisque pas le wifi
 ## If time allows
 - Pipelined architecture

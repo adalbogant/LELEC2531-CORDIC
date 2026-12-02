@@ -3,11 +3,12 @@ import numpy as np
 # Generate values of angles (rad) in binary for the 3 LUTs (Circular, Linear, Hyperbolic)
 
 N_TOT = 32
+PRECISION = 24  # The number format: Q7.24
 
 def circular_angle(exp: int) -> str:
     
     angle = np.atan(2**(-exp))
-    multiplied = angle * 2**30
+    multiplied = angle * 2**PRECISION
     rounded = round(multiplied)
     binary = np.binary_repr(rounded, width=N_TOT)
     
@@ -17,7 +18,7 @@ def circular_angle(exp: int) -> str:
 def hyperbolic_angle(exp: int) -> str:
     
     angle = np.arctanh(2**(-exp))
-    multiplied = angle * 2**30
+    multiplied = angle * 2**PRECISION
     rounded = round(multiplied)
     binary = np.binary_repr(rounded, width=N_TOT)
     
@@ -27,7 +28,7 @@ def hyperbolic_angle(exp: int) -> str:
 def linear_angle(exp: int) -> str:
     
     angle = 2**(-exp)
-    multiplied = angle * 2**30
+    multiplied = angle * 2**PRECISION
     rounded = round(multiplied)
     binary = np.binary_repr(rounded, width=N_TOT)
     
@@ -44,12 +45,12 @@ def decimal_part_checker(dec:str) -> float:
 
 print("CIRCULAR".center(25, "-"))
 for i in range(32):
-    print(circular_angle(i))
+    print(f"b{circular_angle(i)}")
     
 print("HYPERBOLIC".center(25, "-"))
 for i in range(1, 33):
-    print(hyperbolic_angle(i))
+    print(f"b{hyperbolic_angle(i)}")
     
 print("LINEAR".center(25, "-"))
 for i in range(32):
-    print(linear_angle(i))
+    print(f"b{linear_angle(i)}")
