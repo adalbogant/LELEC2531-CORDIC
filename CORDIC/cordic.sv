@@ -1,9 +1,10 @@
 module cordic #(parameter NB_ITER=16) (input logic clk, rst, start,
+              input logic post_proc,
               input logic signed [31:0] x_init, y_init, z_init,
               input logic mode,
               input logic [1:0] coord_syst,
               output logic signed [31:0] x_out, y_out, z_out,
-              output logic done);
+              output logic done, post_proc_out);
 
 logic signed [31:0] x_in, y_in, z_in;      // Input values of registers (after multiplexers)
 logic signed [31:0] x_reg, y_reg, z_reg;
@@ -14,6 +15,7 @@ logic [31:0] result_angle_LUT;
 logic sign_x, sign_y, sign_z;
 logic mode_reg;
 logic [1:0] coord_syst_reg;
+logic post_proc_reg;
 
 logic enable_cfg, enable_reg, select_init;
 logic [4:0] iter_idx;
@@ -89,6 +91,7 @@ always_ff@(posedge clk, posedge rst)
     if (rst) begin
         coord_syst_reg <= 2'b00;
         mode_reg <= 1'b0;
+        post_proc_reg <= 1'b0;
         x_reg <= 32'sd0;
         y_reg <= 32'sd0;
         z_reg <= 32'sd0;
@@ -97,6 +100,7 @@ always_ff@(posedge clk, posedge rst)
         if (enable_cfg) begin
             coord_syst_reg <= coord_syst;
             mode_reg <= mode;
+            post_proc_reg <= post_proc;
         end
         if (enable_reg) begin
             x_reg <= x_in;
@@ -108,6 +112,7 @@ always_ff@(posedge clk, posedge rst)
 assign x_out = x_reg;
 assign y_out = y_reg;
 assign z_out = z_reg;
+assign post_proc_out = post_proc_reg;
 
 
 endmodule

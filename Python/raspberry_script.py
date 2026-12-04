@@ -293,7 +293,7 @@ class Run():
         # ---- Reset FPGA ----
         self.config.reset_FPGA()
         # ---- Writing ----
-        coord_mode_packet = self.packet_coord_syst_mode(self.CIRCULAR, self.VECTORING)
+        coord_mode_packet = self.packet_coord_syst_mode(self.HYPERBOLIC, self.VECTORING)
         self.config.write_spi(coord_mode_packet, 0.1)   # Coordinate system and mode
         x_in = [0x81] + self.float_to_fixed_point(denum)
         self.config.write_spi(x_in, 0.1)    # x_in

@@ -19,6 +19,8 @@ OLD FORMAT:
     * Ne jamais dépasser 1.9999... dans aucun cas (donc x + ... / y + ... / z + ...)
     => Essayer de rester < 0.66 pour les éléments des fractions
 
+* Inputs (values, mode and coordinate system) must be stable for 2 cycles
+
 ### Input restrictions
 
 |                 | Rotation mode (0)   | Vectoring mode (1) |
