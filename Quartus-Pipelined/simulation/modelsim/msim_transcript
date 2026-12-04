@@ -1,178 +1,63 @@
 # Reading C:/intelFPGA_lite/18.1/modelsim_ase/tcl/vsim/pref.tcl
-# do MyDE0_Nano_run_msim_rtl_verilog.do
-# if {[file exists rtl_work]} {
-# 	vdel -lib rtl_work -all
+# do MyDE0_Nano_run_msim_gate_verilog.do
+# if {[file exists gate_work]} {
+# 	vdel -lib gate_work -all
 # }
-# vlib rtl_work
-# vmap work rtl_work
+# vlib gate_work
+# vmap work gate_work
 # Model Technology ModelSim - Intel FPGA Edition vmap 10.5b Lib Mapping Utility 2016.10 Oct  5 2016
-# vmap work rtl_work 
+# vmap work gate_work 
 # Copying C:/intelFPGA_lite/18.1/modelsim_ase/win32aloem/../modelsim.ini to modelsim.ini
 # Modifying modelsim.ini
 # 
-# vlog -sv -work work +incdir+C:/Users/rence/lelec2531/project_cordic/CORDIC {C:/Users/rence/lelec2531/project_cordic/CORDIC/cordic_adder.sv}
+# vlog -vlog01compat -work work +incdir+. {MyDE0_Nano.vo}
 # Model Technology ModelSim - Intel FPGA Edition vlog 10.5b Compiler 2016.10 Oct  5 2016
-# Start time: 14:51:41 on Nov 29,2026
-# vlog -reportprogress 300 -sv -work work "+incdir+C:/Users/rence/lelec2531/project_cordic/CORDIC" C:/Users/rence/lelec2531/project_cordic/CORDIC/cordic_adder.sv 
-# -- Compiling module cordic_adder
-# 
-# Top level modules:
-# 	cordic_adder
-# End time: 14:51:42 on Nov 29,2026, Elapsed time: 0:00:01
-# Errors: 0, Warnings: 0
-# vlog -sv -work work +incdir+C:/Users/rence/lelec2531/project_cordic/CORDIC {C:/Users/rence/lelec2531/project_cordic/CORDIC/sign_computer.sv}
-# Model Technology ModelSim - Intel FPGA Edition vlog 10.5b Compiler 2016.10 Oct  5 2016
-# Start time: 14:51:42 on Nov 29,2026
-# vlog -reportprogress 300 -sv -work work "+incdir+C:/Users/rence/lelec2531/project_cordic/CORDIC" C:/Users/rence/lelec2531/project_cordic/CORDIC/sign_computer.sv 
-# -- Compiling module sign_computer
-# 
-# Top level modules:
-# 	sign_computer
-# End time: 14:51:42 on Nov 29,2026, Elapsed time: 0:00:00
-# Errors: 0, Warnings: 0
-# vlog -sv -work work +incdir+C:/Users/rence/lelec2531/project_cordic/CORDIC {C:/Users/rence/lelec2531/project_cordic/CORDIC/shifter.sv}
-# Model Technology ModelSim - Intel FPGA Edition vlog 10.5b Compiler 2016.10 Oct  5 2016
-# Start time: 14:51:42 on Nov 29,2026
-# vlog -reportprogress 300 -sv -work work "+incdir+C:/Users/rence/lelec2531/project_cordic/CORDIC" C:/Users/rence/lelec2531/project_cordic/CORDIC/shifter.sv 
-# -- Compiling module shifter
-# 
-# Top level modules:
-# 	shifter
-# End time: 14:51:42 on Nov 29,2026, Elapsed time: 0:00:00
-# Errors: 0, Warnings: 0
-# vlog -sv -work work +incdir+C:/Users/rence/lelec2531/project_cordic/CORDIC {C:/Users/rence/lelec2531/project_cordic/CORDIC/mux_2to1.sv}
-# Model Technology ModelSim - Intel FPGA Edition vlog 10.5b Compiler 2016.10 Oct  5 2016
-# Start time: 14:51:42 on Nov 29,2026
-# vlog -reportprogress 300 -sv -work work "+incdir+C:/Users/rence/lelec2531/project_cordic/CORDIC" C:/Users/rence/lelec2531/project_cordic/CORDIC/mux_2to1.sv 
-# -- Compiling module mux_2to1
-# 
-# Top level modules:
-# 	mux_2to1
-# End time: 14:51:42 on Nov 29,2026, Elapsed time: 0:00:00
-# Errors: 0, Warnings: 0
-# vlog -sv -work work +incdir+C:/Users/rence/lelec2531/project_cordic/CORDIC {C:/Users/rence/lelec2531/project_cordic/CORDIC/FSM_control_unit.sv}
-# Model Technology ModelSim - Intel FPGA Edition vlog 10.5b Compiler 2016.10 Oct  5 2016
-# Start time: 14:51:42 on Nov 29,2026
-# vlog -reportprogress 300 -sv -work work "+incdir+C:/Users/rence/lelec2531/project_cordic/CORDIC" C:/Users/rence/lelec2531/project_cordic/CORDIC/FSM_control_unit.sv 
-# -- Compiling module FSM_control_unit
-# 
-# Top level modules:
-# 	FSM_control_unit
-# End time: 14:51:42 on Nov 29,2026, Elapsed time: 0:00:00
-# Errors: 0, Warnings: 0
-# vlog -sv -work work +incdir+C:/Users/rence/lelec2531/project_cordic/CORDIC {C:/Users/rence/lelec2531/project_cordic/CORDIC/cordic.sv}
-# Model Technology ModelSim - Intel FPGA Edition vlog 10.5b Compiler 2016.10 Oct  5 2016
-# Start time: 14:51:42 on Nov 29,2026
-# vlog -reportprogress 300 -sv -work work "+incdir+C:/Users/rence/lelec2531/project_cordic/CORDIC" C:/Users/rence/lelec2531/project_cordic/CORDIC/cordic.sv 
-# -- Compiling module cordic
-# 
-# Top level modules:
-# 	cordic
-# End time: 14:51:42 on Nov 29,2026, Elapsed time: 0:00:00
-# Errors: 0, Warnings: 0
-# vlog -sv -work work +incdir+C:/Users/rence/lelec2531/project_cordic/CORDIC {C:/Users/rence/lelec2531/project_cordic/CORDIC/angle_lut.sv}
-# Model Technology ModelSim - Intel FPGA Edition vlog 10.5b Compiler 2016.10 Oct  5 2016
-# Start time: 14:51:42 on Nov 29,2026
-# vlog -reportprogress 300 -sv -work work "+incdir+C:/Users/rence/lelec2531/project_cordic/CORDIC" C:/Users/rence/lelec2531/project_cordic/CORDIC/angle_lut.sv 
-# -- Compiling module angle_lut
-# 
-# Top level modules:
-# 	angle_lut
-# End time: 14:51:42 on Nov 29,2026, Elapsed time: 0:00:00
-# Errors: 0, Warnings: 0
-# vlog -sv -work work +incdir+C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined {C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyARM_Pipelined.sv}
-# Model Technology ModelSim - Intel FPGA Edition vlog 10.5b Compiler 2016.10 Oct  5 2016
-# Start time: 14:51:43 on Nov 29,2026
-# vlog -reportprogress 300 -sv -work work "+incdir+C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined" C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyARM_Pipelined.sv 
-# -- Compiling module arm
-# -- Compiling module controller
-# -- Compiling module conditional
-# -- Compiling module datapath
-# -- Compiling module hazard
-# -- Compiling module regfile
-# -- Compiling module extend
-# -- Compiling module alu
-# -- Compiling module adder
-# -- Compiling module flopenr
-# -- Compiling module flopr
-# -- Compiling module flopenrc
-# -- Compiling module floprc
-# -- Compiling module mux2
-# -- Compiling module mux3
-# -- Compiling module eqcmp
-# 
-# Top level modules:
-# 	arm
-# End time: 14:51:43 on Nov 29,2026, Elapsed time: 0:00:00
-# Errors: 0, Warnings: 0
-# vlog -sv -work work +incdir+C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined {C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MySPI.sv}
-# Model Technology ModelSim - Intel FPGA Edition vlog 10.5b Compiler 2016.10 Oct  5 2016
-# Start time: 14:51:43 on Nov 29,2026
-# vlog -reportprogress 300 -sv -work work "+incdir+C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined" C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MySPI.sv 
-# -- Compiling module spi_slave
-# 
-# Top level modules:
-# 	spi_slave
-# End time: 14:51:43 on Nov 29,2026, Elapsed time: 0:00:00
-# Errors: 0, Warnings: 0
-# vlog -sv -work work +incdir+C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined {C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyDE0_Nano.sv}
-# Model Technology ModelSim - Intel FPGA Edition vlog 10.5b Compiler 2016.10 Oct  5 2016
-# Start time: 14:51:43 on Nov 29,2026
-# vlog -reportprogress 300 -sv -work work "+incdir+C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined" C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyDE0_Nano.sv 
+# Start time: 23:38:28 on Dec 03,2026
+# vlog -reportprogress 300 -vlog01compat -work work "+incdir+." MyDE0_Nano.vo 
 # -- Compiling module MyDE0_Nano
-# -- Compiling module dmem
-# -- Compiling module imem
 # 
 # Top level modules:
 # 	MyDE0_Nano
-# End time: 14:51:43 on Nov 29,2026, Elapsed time: 0:00:00
+# End time: 23:38:29 on Dec 03,2026, Elapsed time: 0:00:01
 # Errors: 0, Warnings: 0
 # 
 # vlog -sv -work work +incdir+C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined {C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyTestbench.sv}
 # Model Technology ModelSim - Intel FPGA Edition vlog 10.5b Compiler 2016.10 Oct  5 2016
-# Start time: 14:51:43 on Nov 29,2026
+# Start time: 23:38:29 on Dec 03,2026
 # vlog -reportprogress 300 -sv -work work "+incdir+C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined" C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyTestbench.sv 
 # -- Compiling module MyTestbench
 # 
 # Top level modules:
 # 	MyTestbench
-# End time: 14:51:43 on Nov 29,2026, Elapsed time: 0:00:00
+# End time: 23:38:29 on Dec 03,2026, Elapsed time: 0:00:00
 # Errors: 0, Warnings: 0
 # 
-# vsim -t 1ps -L altera_ver -L lpm_ver -L sgate_ver -L altera_mf_ver -L altera_lnsim_ver -L cycloneive_ver -L rtl_work -L work -voptargs="+acc"  MyTestbench
-# vsim -t 1ps -L altera_ver -L lpm_ver -L sgate_ver -L altera_mf_ver -L altera_lnsim_ver -L cycloneive_ver -L rtl_work -L work -voptargs=""+acc"" MyTestbench 
-# Start time: 14:51:45 on Nov 29,2026
+# vsim -t 1ps +transport_int_delays +transport_path_delays -L altera_ver -L cycloneive_ver -L gate_work -L work -voptargs="+acc"  MyTestbench
+# vsim -t 1ps "+transport_int_delays" "+transport_path_delays" -L altera_ver -L cycloneive_ver -L gate_work -L work -voptargs=""+acc"" MyTestbench 
+# Start time: 23:38:29 on Dec 03,2026
 # Loading sv_std.std
 # Loading work.MyTestbench
 # Loading work.MyDE0_Nano
-# Loading work.arm
-# Loading work.controller
-# Loading work.floprc
-# Loading work.flopr
-# Loading work.conditional
-# Loading work.datapath
-# Loading work.mux2
-# Loading work.flopenr
-# Loading work.adder
-# Loading work.flopenrc
-# Loading work.regfile
-# Loading work.extend
-# Loading work.mux3
-# Loading work.alu
-# Loading work.eqcmp
-# Loading work.hazard
-# Loading work.imem
-# Loading work.dmem
-# Loading work.cordic
-# Loading work.FSM_control_unit
-# Loading work.angle_lut
-# Loading work.mux_2to1
-# Loading work.shifter
-# Loading work.sign_computer
-# Loading work.cordic_adder
-# Loading work.spi_slave
-# ** Warning: (vsim-3017) C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyTestbench.sv(20): [TFMPC] - Too few port connections. Expected 32, found 4.
-#    Time: 0 ps  Iteration: 0  Instance: /MyTestbench/dut File: C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyDE0_Nano.sv
+# Loading altera_ver.dffeas
+# Loading cycloneive_ver.cycloneive_lcell_comb
+# Loading cycloneive_ver.cycloneive_io_obuf
+# Loading cycloneive_ver.cycloneive_io_ibuf
+# Loading cycloneive_ver.cycloneive_clkctrl
+# Loading cycloneive_ver.cycloneive_mux41
+# Loading cycloneive_ver.cycloneive_ena_reg
+# Loading cycloneive_ver.cycloneive_ram_block
+# Loading cycloneive_ver.cycloneive_ram_register
+# Loading cycloneive_ver.cycloneive_ram_pulse_generator
+# Loading cycloneive_ver.cycloneive_jtag
+# SDF 10.5b Compiler 2016.10 Oct  5 2016
+# 
+# Loading instances from MyDE0_Nano_v.sdo
+# ** Warning: (vsim-3017) C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyTestbench.sv(20): [TFMPC] - Too few port connections. Expected 36, found 4.
+#    Time: 0 ps  Iteration: 0  Instance: /MyTestbench/dut File: MyDE0_Nano.vo
+# ** Warning: (vsim-3722) C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyTestbench.sv(20): [TFMPC] - Missing connection for port 'altera_reserved_tms'.
+# ** Warning: (vsim-3722) C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyTestbench.sv(20): [TFMPC] - Missing connection for port 'altera_reserved_tck'.
+# ** Warning: (vsim-3722) C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyTestbench.sv(20): [TFMPC] - Missing connection for port 'altera_reserved_tdi'.
+# ** Warning: (vsim-3722) C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyTestbench.sv(20): [TFMPC] - Missing connection for port 'altera_reserved_tdo'.
 # ** Warning: (vsim-3722) C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyTestbench.sv(20): [TFMPC] - Missing connection for port 'LED'.
 # ** Warning: (vsim-3722) C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyTestbench.sv(20): [TFMPC] - Missing connection for port 'KEY'.
 # ** Warning: (vsim-3722) C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyTestbench.sv(20): [TFMPC] - Missing connection for port 'SW'.
@@ -201,16 +86,189 @@
 # ** Warning: (vsim-3722) C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyTestbench.sv(20): [TFMPC] - Missing connection for port 'GPIO_2_IN'.
 # ** Warning: (vsim-3722) C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyTestbench.sv(20): [TFMPC] - Missing connection for port 'GPIO_0_PI_IN'.
 # ** Warning: (vsim-3722) C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyTestbench.sv(20): [TFMPC] - Missing connection for port 'GPIO_1_IN'.
+# Loading altera_ver.PRIM_GDFF_LOW
+# ** Warning: Design size of 16750 statements exceeds ModelSim-Intel FPGA Starter Edition recommended capacity.
+# Expect performance to be adversely affected.
+# Loading timing data from MyDE0_Nano_v.sdo
+# ** Note: (vsim-3587) SDF Backannotation Successfully Completed.
+#    Time: 0 ps  Iteration: 0  Instance: /MyTestbench File: C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyTestbench.sv
 # 
 # add wave *
+# ** Warning: (vsim-WLF-5000) WLF file currently in use: vsim.wlf
+#           File in use by: rence  Hostname: NARCISSUS  ProcessID: 3180
+#           Attempting to use alternate WLF file "./wlft2215h1".
+# ** Warning: (vsim-WLF-5001) Could not open WLF file: vsim.wlf
+#           Using alternate file: ./wlft2215h1
 # view structure
 # .main_pane.structure.interior.cs.body.struct
 # view signals
 # .main_pane.objects.interior.cs.body.tree
 # run -all
-# Simulation failed
-# ** Note: $stop    : C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyTestbench.sv(56)
-#    Time: 95 ps  Iteration: 1  Instance: /MyTestbench
-# Break in Module MyTestbench at C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyTestbench.sv line 56
-# End time: 14:52:03 on Nov 29,2026, Elapsed time: 0:00:18
-# Errors: 0, Warnings: 29
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(293): $hold( posedge clk &&& sloaddata:1673 ps, asdata:1676 ps, 157 ps );
+#    Time: 1676 ps  Iteration: 1  Instance: /MyTestbench/dut/\spi_slave_instance|mosiRAM_rtl_0_bypass[34] 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(290): $hold( posedge clk &&& nosloadsclr:1678 ps, d:1679 ps, 157 ps );
+#    Time: 1679 ps  Iteration: 0  Instance: /MyTestbench/dut/\auto_signaltap_0|acq_trigger_in_reg[42] 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(293): $hold( posedge clk &&& sloaddata:1679 ps, asdata:1681 ps, 157 ps );
+#    Time: 1681 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|acq_data_in_reg[19] 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(290): $hold( posedge clk &&& nosloadsclr:1677 ps, d:1687 ps, 157 ps );
+#    Time: 1687 ps  Iteration: 0  Instance: /MyTestbench/dut/\spi_slave_instance|misoRAM_rtl_0_bypass[36] 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(290): $hold( posedge clk &&& nosloadsclr:1668 ps, d:1694 ps, 157 ps );
+#    Time: 1694 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|acq_data_in_reg[39] 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(293): $hold( posedge clk &&& sloaddata:1685 ps, asdata:1706 ps, 157 ps );
+#    Time: 1706 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|acq_trigger_in_reg[30] 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(293): $hold( posedge clk &&& sloaddata:1673 ps, asdata:1710 ps, 157 ps );
+#    Time: 1710 ps  Iteration: 1  Instance: /MyTestbench/dut/\spi_slave_instance|mosiRAM_rtl_0_bypass[39] 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(290): $hold( posedge clk &&& nosloadsclr:1689 ps, d:1712 ps, 157 ps );
+#    Time: 1712 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|acq_data_in_reg[34] 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(290): $hold( posedge clk &&& nosloadsclr:1677 ps, d:1719 ps, 157 ps );
+#    Time: 1719 ps  Iteration: 1  Instance: /MyTestbench/dut/\spi_slave_instance|misoRAM_rtl_0_bypass[2] 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(290): $hold( posedge clk &&& nosloadsclr:1688 ps, d:1720 ps, 157 ps );
+#    Time: 1720 ps  Iteration: 0  Instance: /MyTestbench/dut/\auto_signaltap_0|acq_data_in_reg[53] 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(290): $hold( posedge clk &&& nosloadsclr:1676 ps, d:1731 ps, 157 ps );
+#    Time: 1731 ps  Iteration: 1  Instance: /MyTestbench/dut/\spi_slave_instance|misoRAM_rtl_0_bypass[32] 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(290): $hold( posedge clk &&& nosloadsclr:1682 ps, d:1731 ps, 157 ps );
+#    Time: 1731 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|acq_data_in_reg[42] 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(290): $hold( posedge clk &&& nosloadsclr:1686 ps, d:1734 ps, 157 ps );
+#    Time: 1734 ps  Iteration: 1  Instance: /MyTestbench/dut/\spi_slave_instance|state.S3 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(293): $hold( posedge clk &&& sloaddata:1685 ps, asdata:1743 ps, 157 ps );
+#    Time: 1743 ps  Iteration: 0  Instance: /MyTestbench/dut/\auto_signaltap_0|acq_trigger_in_reg[47] 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(293): $hold( posedge clk &&& sloaddata:1676 ps, asdata:1746 ps, 157 ps );
+#    Time: 1746 ps  Iteration: 1  Instance: /MyTestbench/dut/\spi_slave_instance|mosiRAM_rtl_0_bypass[18] 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(293): $hold( posedge clk &&& sloaddata:1691 ps, asdata:1766 ps, 157 ps );
+#    Time: 1766 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|acq_data_in_reg[35] 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(293): $hold( posedge clk &&& sloaddata:1685 ps, asdata:1773 ps, 157 ps );
+#    Time: 1773 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|acq_trigger_in_reg[17] 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(290): $hold( posedge clk &&& nosloadsclr:1677 ps, d:1775 ps, 157 ps );
+#    Time: 1775 ps  Iteration: 1  Instance: /MyTestbench/dut/\spi_slave_instance|misoRAM_rtl_0_bypass[6] 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(293): $hold( posedge clk &&& sloaddata:1676 ps, asdata:1778 ps, 157 ps );
+#    Time: 1778 ps  Iteration: 1  Instance: /MyTestbench/dut/\spi_slave_instance|mosiRAM_rtl_0_bypass[37] 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(293): $hold( posedge clk &&& sloaddata:1677 ps, asdata:1781 ps, 157 ps );
+#    Time: 1781 ps  Iteration: 1  Instance: /MyTestbench/dut/\spi_slave_instance|mosiRAM_rtl_0_bypass[11] 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(293): $hold( posedge clk &&& sloaddata:1676 ps, asdata:1785 ps, 157 ps );
+#    Time: 1785 ps  Iteration: 1  Instance: /MyTestbench/dut/\spi_slave_instance|mosiRAM_rtl_0_bypass[38] 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(290): $hold( posedge clk &&& nosloadsclr:1677 ps, d:1795 ps, 157 ps );
+#    Time: 1795 ps  Iteration: 1  Instance: /MyTestbench/dut/\spi_slave_instance|misoRAM_rtl_0_bypass[7] 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(293): $hold( posedge clk &&& sloaddata:1687 ps, asdata:1798 ps, 157 ps );
+#    Time: 1798 ps  Iteration: 1  Instance: /MyTestbench/dut/\dmem|RAM_rtl_0_bypass[42] 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(293): $hold( posedge clk &&& sloaddata:1685 ps, asdata:1803 ps, 157 ps );
+#    Time: 1803 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|acq_trigger_in_reg[36] 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(290): $hold( posedge clk &&& nosloadsclr:1681 ps, d:1805 ps, 157 ps );
+#    Time: 1805 ps  Iteration: 0  Instance: /MyTestbench/dut/\auto_signaltap_0|acq_data_in_reg[52] 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(290): $hold( posedge clk &&& nosloadsclr:1681 ps, d:1806 ps, 157 ps );
+#    Time: 1806 ps  Iteration: 0  Instance: /MyTestbench/dut/\auto_signaltap_0|acq_trigger_in_reg[52] 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(290): $hold( posedge clk &&& nosloadsclr:1685 ps, d:1809 ps, 157 ps );
+#    Time: 1809 ps  Iteration: 0  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|ela_control|basic_multi_level_mbpm_trigger_gen:multi_level_mbpm|trigger_modules_gen:0:trigger_match|gen_sbpmg_pipeline_less_than_two:sm0:35:sm1|regoutff 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(290): $hold( posedge clk &&& nosloadsclr:1676 ps, d:1810 ps, 157 ps );
+#    Time: 1810 ps  Iteration: 1  Instance: /MyTestbench/dut/\spi_slave_instance|misoRAM_rtl_0_bypass[18] 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(293): $hold( posedge clk &&& sloaddata:1673 ps, asdata:1814 ps, 157 ps );
+#    Time: 1814 ps  Iteration: 0  Instance: /MyTestbench/dut/\dmem|RAM_rtl_0_bypass[27] 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(290): $hold( posedge clk &&& nosloadsclr:1697 ps, d:1816 ps, 157 ps );
+#    Time: 1816 ps  Iteration: 0  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|ela_control|basic_multi_level_mbpm_trigger_gen:multi_level_mbpm|trigger_modules_gen:0:trigger_match|gen_sbpmg_pipeline_less_than_two:sm0:8:sm1|regoutff 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/altera_primitives.v(293): $hold( posedge clk &&& sloaddata:1676 ps, asdata:1824 ps, 157 ps );
+#    Time: 1824 ps  Iteration: 1  Instance: /MyTestbench/dut/\spi_slave_instance|mosiRAM_rtl_0_bypass[21] 
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2003 ps, d:2004 ps, 187 ps );
+#    Time: 2004 ps  Iteration: 0  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a36 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2006 ps, d:2008 ps, 187 ps );
+#    Time: 2008 ps  Iteration: 0  Instance: /MyTestbench/dut/\spi_slave_instance|misoRAM_rtl_0|auto_generated|ram_block1a0 /datain_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2006 ps, d:2010 ps, 187 ps );
+#    Time: 2010 ps  Iteration: 0  Instance: /MyTestbench/dut/\spi_slave_instance|misoRAM_rtl_0|auto_generated|ram_block1a0 /datain_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2005 ps, d:2012 ps, 187 ps );
+#    Time: 2012 ps  Iteration: 0  Instance: /MyTestbench/dut/\spi_slave_instance|mosiRAM_rtl_0|auto_generated|ram_block1a0 /datain_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2006 ps, d:2013 ps, 187 ps );
+#    Time: 2013 ps  Iteration: 1  Instance: /MyTestbench/dut/\spi_slave_instance|misoRAM_rtl_0|auto_generated|ram_block1a0 /datain_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2013 ps, d:2016 ps, 187 ps );
+#    Time: 2016 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a38 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2011 ps, d:2018 ps, 187 ps );
+#    Time: 2018 ps  Iteration: 0  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a16 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2019 ps, d:2024 ps, 187 ps );
+#    Time: 2024 ps  Iteration: 0  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a27 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2013 ps, d:2028 ps, 187 ps );
+#    Time: 2028 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a38 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:1997 ps, d[0]:2028 ps, 187 ps );
+#    Time: 2028 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a45 /datain_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2007 ps, d:2031 ps, 187 ps );
+#    Time: 2031 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a24 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2010 ps, d:2033 ps, 187 ps );
+#    Time: 2033 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a4 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2010 ps, d:2034 ps, 187 ps );
+#    Time: 2034 ps  Iteration: 0  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a4 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2011 ps, d:2036 ps, 187 ps );
+#    Time: 2036 ps  Iteration: 0  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a21 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2012 ps, d:2037 ps, 187 ps );
+#    Time: 2037 ps  Iteration: 0  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a9 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2011 ps, d:2043 ps, 187 ps );
+#    Time: 2043 ps  Iteration: 0  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a16 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2011 ps, d:2046 ps, 187 ps );
+#    Time: 2046 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a11 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2005 ps, d:2049 ps, 187 ps );
+#    Time: 2049 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a51 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2004 ps, d:2064 ps, 187 ps );
+#    Time: 2064 ps  Iteration: 1  Instance: /MyTestbench/dut/\spi_slave_instance|misoRAM_rtl_0|auto_generated|ram_block1a0 /addr_b_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2010 ps, d:2065 ps, 187 ps );
+#    Time: 2065 ps  Iteration: 0  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a55 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2014 ps, d:2075 ps, 187 ps );
+#    Time: 2075 ps  Iteration: 0  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a15 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2021 ps, d:2080 ps, 187 ps );
+#    Time: 2080 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a13 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2007 ps, d:2094 ps, 187 ps );
+#    Time: 2094 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a24 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2015 ps, d:2101 ps, 187 ps );
+#    Time: 2101 ps  Iteration: 0  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a10 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2003 ps, d:2108 ps, 187 ps );
+#    Time: 2108 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a36 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2011 ps, d:2109 ps, 187 ps );
+#    Time: 2109 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a18 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2005 ps, d:2120 ps, 187 ps );
+#    Time: 2120 ps  Iteration: 1  Instance: /MyTestbench/dut/\spi_slave_instance|mosiRAM_rtl_0|auto_generated|ram_block1a0 /datain_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2005 ps, d:2124 ps, 187 ps );
+#    Time: 2124 ps  Iteration: 1  Instance: /MyTestbench/dut/\spi_slave_instance|mosiRAM_rtl_0|auto_generated|ram_block1a0 /datain_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2015 ps, d:2127 ps, 187 ps );
+#    Time: 2127 ps  Iteration: 0  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a34 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2017 ps, d:2132 ps, 187 ps );
+#    Time: 2132 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a46 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2021 ps, d:2132 ps, 187 ps );
+#    Time: 2132 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a6 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2005 ps, d:2134 ps, 187 ps );
+#    Time: 2134 ps  Iteration: 0  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a12 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2003 ps, d:2144 ps, 187 ps );
+#    Time: 2144 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a48 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2003 ps, d:2148 ps, 187 ps );
+#    Time: 2148 ps  Iteration: 1  Instance: /MyTestbench/dut/\dmem|RAM_rtl_0|auto_generated|ram_block1a0 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2014 ps, d:2152 ps, 187 ps );
+#    Time: 2152 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a15 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2010 ps, d:2152 ps, 187 ps );
+#    Time: 2152 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a19 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2005 ps, d:2156 ps, 187 ps );
+#    Time: 2156 ps  Iteration: 1  Instance: /MyTestbench/dut/\spi_slave_instance|mosiRAM_rtl_0|auto_generated|ram_block1a0 /datain_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2009 ps, d:2161 ps, 187 ps );
+#    Time: 2161 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a37 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2013 ps, d[0]:2162 ps, 187 ps );
+#    Time: 2162 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a14 /we_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2020 ps, d:2164 ps, 187 ps );
+#    Time: 2164 ps  Iteration: 0  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a3 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2005 ps, d:2165 ps, 187 ps );
+#    Time: 2165 ps  Iteration: 0  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a44 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2020 ps, d:2166 ps, 187 ps );
+#    Time: 2166 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a3 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2008 ps, d:2166 ps, 187 ps );
+#    Time: 2166 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a5 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2009 ps, d[0]:2167 ps, 187 ps );
+#    Time: 2167 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a30 /we_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2011 ps, d:2168 ps, 187 ps );
+#    Time: 2168 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a1 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2011 ps, d:2170 ps, 187 ps );
+#    Time: 2170 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a21 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2015 ps, d:2173 ps, 187 ps );
+#    Time: 2173 ps  Iteration: 0  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a34 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2021 ps, d:2176 ps, 187 ps );
+#    Time: 2176 ps  Iteration: 0  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a13 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2008 ps, d:2184 ps, 187 ps );
+#    Time: 2184 ps  Iteration: 0  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a5 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2011 ps, d:2185 ps, 187 ps );
+#    Time: 2185 ps  Iteration: 0  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a29 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2010 ps, d[0]:2189 ps, 187 ps );
+#    Time: 2189 ps  Iteration: 0  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a4 /we_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2007 ps, d:2189 ps, 187 ps );
+#    Time: 2189 ps  Iteration: 0  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a42 /addr_a_register
+# ** Error: /build/swbuild/SJ/nightly/18.1std/625/l64/work/modelsim/eda/sim_lib/cycloneive_atoms.v(4542): $hold( posedge clk &&& reset:2011 ps, d:2192 ps, 187 ps );
+#    Time: 2192 ps  Iteration: 1  Instance: /MyTestbench/dut/\auto_signaltap_0|sld_signaltap_body|sld_signaltap_body|stp_non_zero_ram_gen:stp_buffer_ram|auto_generated|ram_block1a52 /addr_a_register

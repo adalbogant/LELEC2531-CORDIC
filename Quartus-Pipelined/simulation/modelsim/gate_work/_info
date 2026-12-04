@@ -1,0 +1,59 @@
+m255
+K4
+z2
+13
+!s112 1.1
+!i10d 8192
+!i10e 25
+!i10f 100
+cModel Technology
+Z0 dC:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/simulation/modelsim
+vMyDE0_Nano
+Z1 !s110 1796337509
+!i10b 1
+!s100 TA3hYkJ?N6f?X1[LX2DWN3
+IBcL>8`ZFmnA5`9=08XS8P3
+Z2 VDg1SIo80bB@j0V0VzS_@n1
+R0
+w1796337497
+8MyDE0_Nano.vo
+FMyDE0_Nano.vo
+L0 31
+Z3 OV;L;10.5b;63
+r1
+!s85 0
+31
+!s108 1796337508.000000
+!s107 MyDE0_Nano.vo|
+!s90 -reportprogress|300|-vlog01compat|-work|work|+incdir+.|MyDE0_Nano.vo|
+!i113 1
+o-vlog01compat -work work
+!s92 -vlog01compat -work work +incdir+.
+Z4 tCvgOpt 0
+n@my@d@e0_@nano
+vMyTestbench
+DXx6 sv_std 3 std 0 22 AD7iAPLo6nTIKk<N0eo=D3
+R1
+!i10b 1
+!s100 oD`oYg9YaSj9=S[>LSDmN2
+IYU`H_LlR?K9N9GfAPF[FD2
+R2
+!s105 MyTestbench_sv_unit
+S1
+R0
+w1794563135
+8C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyTestbench.sv
+FC:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyTestbench.sv
+L0 3
+R3
+r1
+!s85 0
+31
+!s108 1796337509.000000
+!s107 C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyTestbench.sv|
+!s90 -reportprogress|300|-sv|-work|work|+incdir+C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined|C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyTestbench.sv|
+!i113 1
+o-sv -work work
+!s92 -sv -work work +incdir+C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined
+R4
+n@my@testbench

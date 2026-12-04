@@ -12,11 +12,20 @@
 | Coordinates system | 10 | Defaults on linear mode |
 
 * Angles in radians (expect in the raspberry script where they can be expressed in degrees, as specified by the docstrings)
+	* Circular rotation mode : angle must be between -pi and pi
 * Numbers in fixed-point format, with Q7.24 format (1 sign bit, 7 whole part bit and 24 decimal part bits), 2's complement
 OLD FORMAT:
 * Numbers in fixed-point format, with Q1.30 format (1 sign bit, 1 whole part bit and 30 decimal part bits), 2's complement
     * Ne jamais dépasser 1.9999... dans aucun cas (donc x + ... / y + ... / z + ...)
     => Essayer de rester < 0.66 pour les éléments des fractions
+
+### Input restrictions
+
+|                 | Rotation mode (0)   | Vectoring mode (1) |
+|-----------------|---------------------|--------------------|
+| Linear (00)     | \|z_in\| < 1.999984 | \|y_0/x_0\| < 2    |
+| Circular (01)   | -pi <= z_in <= pi   |                    |
+| Hyperbolic (11) | \|z_in\| < 1.118158 |                    |
 
 ### Memory mapping
 /* MAPPING CORDIC
@@ -43,11 +52,12 @@ OLD FORMAT:
 ## Absolument
 - Preprocessing Unit (Maëlle)
 	- Réduction de quadrant
-	- Negate the values en vectoring
+	- Negate the values en vectoring (QUESTION : Est-ce qu'il faut ajuster le quadrant pour la tangente ? Pour les autres ?)
 	- Initialize "implicit" values (genre y à 0, x à K, ce genre de trucs)
 - DONE : Change number format to Q7.24 (Maëlle)
+	- Est-ce que Q7.24 n'est pas un peu excessif, avec les bornes de convergence déjà restrictive ?
 - Performance measurements (A deux, ce jeudi)
-- Ecrire les cas dans le script Raspberry (Maëlle)
+- DONE : Ecrire les cas dans le script Raspberry (Maëlle)
 - DONE : Reduce iteration number from 32 to 16
 - Trouver / demander comment faire à la présentation puisque pas le wifi
 ## If time allows

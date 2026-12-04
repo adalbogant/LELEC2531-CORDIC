@@ -33,7 +33,7 @@ class Configuration():
         GPIO.output(self.MyARM_ResetPin, GPIO.LOW)
         sleep(sleep_duration_2)
 
-    def write_spi(self, bytes_w, sleep_duration):
+    def write_spi(self, bytes_w, sleep_duration=0.1):
         # bytes_w is a list of 5 packets expressed in hexadecimal
         # bytes_w[0] : offset (expressed on 4 bits) with base 0x0400, gives address where to write the data
         #               The "R/W" bit is initialised in this function
@@ -93,11 +93,14 @@ class Run():
     def convert_to_radian(self, angle):
         return angle * PI / 180
 
+    def convert_from_radian(self, angle):
+        return angle * 180 / PI
+
     def packet_coord_syst_mode(self, coord_syst, mode):
         # Return first packet: write coord_syst and mode at address 0x400
         # Mode is either 0x00 (rotation) or 0x01 (vectoring) (see attributes)
         # Coord_syst is either 0x01 (circular), 0x00 (linear), 
-        return [0x80, coord_syst, mode, 0x00]
+        return [0x80, coord_syst, mode, 0x00, 0x00]
 
     def get_x_y_z_out_bytes(self):
         # Get x_out
@@ -168,7 +171,7 @@ class Run():
         self.config.write_spi(ToSPI, 0.1)
         # z_in (angle)
         ToSPI = [0x83] + self.float_to_fixed_point(angle)
-        self.config.write_spi(ToSPI)
+        self.config.write_spi(ToSPI, 0.1)
 
         # ---- Reset FPGA ----
         self.config.reset_FPGA()
@@ -211,7 +214,7 @@ class Run():
         cosh_bytes, sinh_bytes, z_bytes = self.get_x_y_z_out_bytes()
         return cosh_bytes[1:], self.fixed_point_to_float(cosh_bytes), sinh_bytes[1:], self.fixed_point_to_float(sinh_bytes), z_bytes[1:], self.fixed_point_to_float(z_bytes)
 
-    def divide(self, num, denum):
+    def division(self, num, denum):
         """
         Return the division num/denum and final value of y at the end of the CORDIC iteration (we should be as close to zero as possible), 
         as raw bytes then as value (raw_byte_division, division, raw_byte_y, y)
@@ -249,8 +252,8 @@ class Run():
         :param float num:  numerator
         :param float denum: denominator
         :returns:
-            - arctan_out    (list)  : the four bytes representing the computed arctangent in fixed-point (first bit is the sign, second in the whole part and 30 last are the decimal part)
-            - arctan        (float) : float value of the computed division
+            - arctan_out    (list)  : the four bytes representing the computed arctangent in fixed-point, in radians (first bit is the sign, second in the whole part and 30 last are the decimal part)
+            - arctan        (float) : float value of the computed arctangent (in degrees)
             - y_bytes       (list)  : the four bytes representing the final value of y in fixed-point
             - y             (float) : float value of y (should be as close to zero as possible)
         """
@@ -269,7 +272,8 @@ class Run():
         self.config.reset_FPGA()
         # ---- Reading ----
         _, y_out, arctan_out = self.get_x_y_z_out_bytes()
-        return arctan_out[1:], self.fixed_point_to_float(arctan_out), y_out, self.fixed_point_to_float(y_out)
+        degree_arctan = self.convert_from_radian(self.fixed_point_to_float(arctan_out))
+        return arctan_out[1:], degree_arctan, y_out, self.fixed_point_to_float(y_out)
     
     def arctanh_and_sqrt_diff(self, num, denum):
         """
@@ -311,41 +315,118 @@ def main():
     run_pgm = Run(config)
 
     # ---- Run configurations ----
-    # cosine and sine of 30°
-    cos_byte, cos, sin_byte, sin, z_byte, z = run_pgm.cosine_and_sine(30)
-    print(f"cos(30°) = {cos:.6f} (expected : 0.866025)")
-    print(f"sin(30°) = {sin:.6f} (expected : 0.5)")
-    print(f"Final z value : {z}")
 
+    # cosine and sine of 30°
     # cosine and sine of 150° (TODO after preprocessing)
     # cosine and sine of -150° (TODO after preprocessing)
     # cosine and sine of 900° (= 180°) (TODO after preprocessing)
     # cosine and sine of 0°
+    angles = [30, 150, -150, 0]
+    expected_cos = [0.866025, -0.866025, -0.866025, 1]
+    expected_sin = [0.5, 0.5, -0.5, 0]
+
+    for i, angle in enumerate(angles):
+        cos_byte, cos, sin_byte, sin, z_byte, z = run_pgm.cosine_and_sine(angle)
+        print(f"----- Cosine and sine of {angle}° -----")
+        if (abs(cos - expected_cos[i]) >= 10**(-4)):
+            print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
+        print(f"cos({angle}°) = {cos:.6f} (expected : {expected_cos[i]})")
+        if (abs(sin - expected_sin[i]) >= 10**(-4)):
+            print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
+        print(f"sin({angle}°) = {sin:.6f} (expected : {expected_sin[i]})")
+        print(f"Final z value : {z}")
 
     # arctan of 1
     # arctan of 2
     # arctan of -1
     # arctan of -50 (TODO after preprocessing)
+    args = [1, 2, -1, -50]
+    expected_arctan = [45, 63.434948, -45, -88.854237] # TODO
+
+    for i, arg in enumerate(args):
+        arctan_byte, arctan, y_byte, y = run_pgm.arctangent(arg, 1)
+        print(f"----- Arctangent of {angle}/1 -----")
+        if (abs(arctan - expected_arctan[i]) >= 10**(-4)):
+            print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
+        print(f"arctan({arg}) = {arctan:.6f} (expected : {expected_arctan[i]})")
+        print(f"Final y value : {y}")
+
 
     # product of 0.5 and 0.5
     # product of 0 and 1
     # product of -1 and 0.5
     # product of -0.6 and -0.7
+    # product of 12 and 0.75 (test the larger number format)
+    factors_1 = [0.5, 0, -1, -0.6, 12]
+    factors_2 = [0.5, 1, 0.5, -0.7, 0.5]
+    expected_product = [0.25, 0, -0.5, 0.42, 6]
+
+    for i, (first, second) in enumerate(zip(factors_1, factors_2)):
+        product_byte, product, z_byte, z = run_pgm.product(first, second)
+        print(f"----- Product of {first} by {second} -----")
+        if (abs(product - expected_product[i]) >= 10**(-4)):
+            print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
+        print(f"{first} * {second} = {product:.6f} (expected : {expected_product[i]})")
+        print(f"Final z value : {z}")
+
 
     # quotient of 0.5 over 1.5
     # quotient of -0.5 over -0.25
     # quotient of 0.3 over -1
     # quotient of 1 over 0
+    # quotient of 12 over 2
+    nums = [0.5, -0.5, 0.3, 1, 12]
+    denums = [1.5, -0.25, -1, 0, 2]
+    expected_quotient = [0.333333, 2, -0.3, 100000, 6]     # TODO : which value for over 0? Normally, the sum of all the angles in the LUT
+
+    for i, (num, denum) in enumerate(zip(nums, denums)):
+        quotient_byte, quotient, y_byte, y = run_pgm.division(num, denum)
+        print(f"----- Division of {num} by {denum} -----")
+        if (abs(quotient - expected_quotient[i]) >= 10**(-4)):
+            print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
+        print(f"{num} / {denum} = {quotient:.6f} (expected : {expected_quotient[i]})")
+        print(f"Final y value : {y}")
 
     # cosh and sinh of 0
     # cosh and sinh of 0.5
     # cosh and sinh of -0.5
     # cosh and sinh of 5 (TODO after number format)
+    args = [0, 0.5, -0.5]
+    expected_cosh = [1, 1.127626, 1.127626]
+    expected_sinh = [0, 0.521095, -0.521095]
+
+    for i, arg in enumerate(args):
+        cosh_byte, cosh, sinh_byte, sinh, z_byte, z = run_pgm.cosh_and_sinh(arg)
+        print(f"----- Cosh and sinh of {angle}° -----")
+        if (abs(cosh - expected_cosh[i]) >= 10**(-2)):
+            print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
+        print(f"cosh({arg}) = {cosh:.6f} (expected : {expected_cosh[i]})")
+        if (abs(sinh - expected_sinh[i]) >= 10**(-2)):
+            print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
+        print(f"sinh({arg}) = {sinh:.6f} (expected : {expected_sinh[i]})")
+        print(f"Final z value : {z}")
+
 
     # arctanh of -0.6
     # arctanh of 0.7
     # sqrt of (3²-0²)/K_HYPERBOLIC
-    # sqrt of (0²-1²)/K_HYPERBOLIC (TODO : WHAT HAPPENS IF NEGATIVE NUMBER)
+    # sqrt of (1²-2²)/K_HYPERBOLIC (TODO : WHAT HAPPENS IF NEGATIVE NUMBER)
+    nums = [-0.21, 0.0, -0.6, 0.7, 0, 2]
+    denums = [0.5, 0.5, 1, 1, 3, 1]
+    expected_arctanh = [-0.447692, 0.0, -0.693147, 0.867301, 0, 100000]     # TODO : what happens if num > denum (arctanh(x > 1))
+    expected_sqrt = [0.376523, 0.414890, 0.663825, 0.592583, 2.489345, 100000]  # TODO : what happens if num > denum (sqrt(x < 0))
+
+    for i, (num, denum) in enumerate(zip(nums, denums)):
+        arctanh_byte, arctanh, sqrt_byte, sqrt, y_byte, y = run_pgm.arctanh_and_sqrt_diff(num, denum)
+        print(f"----- Arctanh of {num} over {denum} -----")
+        if (abs(arctanh - expected_arctanh[i]) >= 10**(-4)):
+            print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
+        print(f"arctanh({num} / {denum}) = {arctanh:.6f} (expected : {expected_arctanh[i]})")
+        if (abs(sqrt - expected_sqrt[i]) >= 10**(-4)):
+            print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
+        print(f"sqrt({denum}² - {num}²) / K_HYPERBOLIC = {sqrt:6f} (expected : {expected_sqrt[i]})")
+        print(f"Final y value : {y}")
+
 
     # --- Final reset ----
     config.reset_FPGA(0.1, 0.0)

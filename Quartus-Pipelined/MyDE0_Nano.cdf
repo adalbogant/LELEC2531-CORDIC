@@ -4,7 +4,7 @@ JedecChain;
 	DefaultMfr(6E);
 
 	P ActionCode(Cfg)
-		Device PartName(EP4CE22F17) Path("C:/Users/louis/UCLOUVAIN/DES/CORDIC/Quartus-Pipelined/") File("MyDE0_Nano.sof") MfrSpec(OpMask(1));
+		Device PartName(EP4CE22F17) Path("C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/") File("MyDE0_Nano.sof") MfrSpec(OpMask(1));
 
 ChainEnd;
 
