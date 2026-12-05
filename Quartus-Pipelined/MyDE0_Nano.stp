@@ -409,7 +409,7 @@
       </trigger>
     </signal_set>
     <position_info>
-      <single attribute="active tab" value="0"/>
+      <single attribute="active tab" value="1"/>
       <single attribute="data horizontal scroll position" value="0"/>
       <single attribute="data vertical scroll position" value="0"/>
       <single attribute="setup horizontal scroll position" value="0"/>
@@ -423,19 +423,6 @@
   </instance>
   <mnemonics/>
   <static_plugin_mnemonics/>
-  <global_info>
-    <single attribute="active instance" value="0"/>
-    <single attribute="config widget visible" value="1"/>
-    <single attribute="data log widget visible" value="1"/>
-    <single attribute="hierarchy widget height" value="1"/>
-    <single attribute="hierarchy widget visible" value="1"/>
-    <single attribute="instance widget visible" value="1"/>
-    <single attribute="jtag widget visible" value="1"/>
-    <single attribute="lock mode" value="0"/>
-    <multi attribute="column width" size="23" value="34,34,220,74,68,78,95,96,98,98,88,88,175,101,101,101,101,101,101,101,101,107,78"/>
-    <multi attribute="frame size" size="2" value="1452,1055"/>
-    <multi attribute="jtag widget size" size="2" value="349,146"/>
-  </global_info>
   <embedded_sof_files>
     <embedded_sof_file id_crc_pairs="|30006E00,4C802D3B" name="MyDE0_Nano.sof" size="713188">eJzsXQdA004XT0qBgqhVUXGgAVFxMkRFRQ2CiuJAcSsCiggOQEXceuDCjXsr
 4t57r7q3uPfg797ixv01LV00zV1oSlM/ft/3j+Hy8t7d9fLud+8ul8CWjTAK
@@ -1731,6 +1718,21 @@ zdbW3My6pHpP16vhP4quVj9XVPyo0fe+mxY/1+anj7aN7VUExY969bvn6995
 ffb9fJMvXCT7AlXaX3mrFEl/uv7Y/T/86PLy8i9/enn5g89ffnH5F69+9GIz
 9Hz1b/8PPhaP9w==
 
+    
+    
     </embedded_sof_file>
   </embedded_sof_files>
+  <global_info>
+    <single attribute="active instance" value="0"/>
+    <single attribute="config widget visible" value="1"/>
+    <single attribute="data log widget visible" value="1"/>
+    <single attribute="hierarchy widget height" value="1"/>
+    <single attribute="hierarchy widget visible" value="1"/>
+    <single attribute="instance widget visible" value="1"/>
+    <single attribute="jtag widget visible" value="1"/>
+    <single attribute="lock mode" value="0"/>
+    <multi attribute="column width" size="23" value="84,70,391,74,52,78,95,96,98,98,88,88,175,101,101,101,101,101,101,101,101,107,78"/>
+    <multi attribute="frame size" size="2" value="1920,1094"/>
+    <multi attribute="jtag widget size" size="2" value="732,164"/>
+  </global_info>
 </session>

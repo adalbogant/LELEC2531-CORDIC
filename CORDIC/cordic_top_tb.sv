@@ -281,6 +281,13 @@ module cordic_top_tb;
              0, 0, -PI/4.0,
              TEST_Z, TOL);
 
+        // atan(1/-1) = -45 degrees
+        test("atan(1/-1)",
+            -1, 1, 0,
+            VECTORING, CIRCULAR,
+            0, 0, -PI/4.0,
+            TEST_Z, TOL);
+
 
         // --------------------------------------------
         // 3. LINEAR ROTATION : multiplication
@@ -404,7 +411,7 @@ module cordic_top_tb;
 
         // atanh(-0.6) = -0.693147
         test("atanh(-0.6)",
-             1, -0.6, 0,
+             -1, 0.6, 0,
              VECTORING, HYPERBOLIC,
              0, 0, -0.693147,
              TEST_Z, TOL_HYPERBOLIC);
