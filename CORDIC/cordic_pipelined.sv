@@ -13,19 +13,21 @@ logic mode_reg;
 logic [1:0] coord_syst_reg;
 logic post_proc_reg, valid_reg;
 
-// Generate the NB_ITER stages
-logic signed [31:0] x_stages [0:NB_ITER];
-logic signed [31:0] y_stages [0:NB_ITER];
-logic signed [31:0] z_stages [0:NB_ITER];
-logic post_proc_stages [0:NB_ITER];
-logic mode_stages [0:NB_ITER];
-logic [1:0] coord_syst_stages [0:NB_ITER];
-logic valid_stages [0:NB_ITER];
+
+// Generate the NB_STAGES stages
+localparam int NB_STAGES = NB_ITER + 1;                 // In hyperbolic coordinate system (11), iterations 4 and 13 are repeated and iterations begin at 1 and not 0
+logic signed [31:0] x_stages [0:NB_STAGES];
+logic signed [31:0] y_stages [0:NB_STAGES];
+logic signed [31:0] z_stages [0:NB_STAGES];
+logic post_proc_stages [0:NB_STAGES];
+logic mode_stages [0:NB_STAGES];
+logic [1:0] coord_syst_stages [0:NB_STAGES];
+logic valid_stages [0:NB_STAGES];
 
 genvar k;
 generate
-    for (k = 0; k < NB_ITER; k = k + 1) begin : stages
-        cordic_stage #(.ITER_IDX(k)) stage (
+    for (k = 0; k < NB_STAGES; k = k + 1) begin : stages
+        cordic_stage #(.STAGE_IDX(k), .NB_ITER(NB_ITER)) stage (
             .clk(clk), .rst(rst), .valid_in(valid_stages[k]),
             .post_proc_in(post_proc_stages[k]),
             .x_in(x_stages[k]), .y_in(y_stages[k]), .z_in(z_stages[k]),
@@ -71,10 +73,10 @@ assign coord_syst_stages[0] = coord_syst_reg;
 assign post_proc_stages[0] = post_proc_reg;
 assign valid_stages[0] = valid_reg;
 // Connect the output to the last values in the table
-assign x_out = x_stages[NB_ITER];
-assign y_out = y_stages[NB_ITER];
-assign z_out = z_stages[NB_ITER];
-assign valid_out = valid_stages[NB_ITER];
-assign post_proc_out = post_proc_stages[NB_ITER];
+assign x_out = x_stages[NB_STAGES];
+assign y_out = y_stages[NB_STAGES];
+assign z_out = z_stages[NB_STAGES];
+assign valid_out = valid_stages[NB_STAGES];
+assign post_proc_out = post_proc_stages[NB_STAGES];
 
 endmodule

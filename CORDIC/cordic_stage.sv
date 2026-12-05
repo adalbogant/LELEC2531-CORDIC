@@ -1,4 +1,4 @@
-module cordic_stage #(parameter ITER_IDX=0) (
+module cordic_stage #(parameter STAGE_IDX=0, parameter NB_ITER=16) (
     input logic clk, rst, valid_in,
     input logic post_proc_in,
     input logic signed [31:0] x_in, y_in, z_in,     // Outputs of the output registers of the previous stage (or input reg)
@@ -22,8 +22,18 @@ logic [1:0] coord_syst_reg;
 logic valid_reg;
 logic post_proc_reg;
 
+logic [4:0] iter_idx;
+always_comb begin
+    iter_idx = STAGE_IDX;
+
+    if (coord_syst_in == 2'b11) begin
+        if (STAGE_IDX < 4) iter_idx = STAGE_IDX + 1;
+        else if (STAGE_IDX >= 14) iter_idx = STAGE_IDX - 1;
+    end
+end
+
 angle_lut PIPELINED_ANGLE_LUT(
-    .iter_idx(ITER_IDX),
+    .iter_idx(iter_idx),
     .coord_syst(coord_syst_in),
     .result(result_angle_LUT)
 );
@@ -35,8 +45,8 @@ mux_2to1 PIPELINED_MUX_ADDER_X(
     .result(second_input_adder_x)
 );
 
-shifter PIPELINED_SHIFT_Y(.in(y_in), .shift_amt(ITER_IDX), .result(shifted_y));
-shifter PIPELINED_SHIFT_X(.in(x_in), .shift_amt(ITER_IDX), .result(shifted_x));
+shifter PIPELINED_SHIFT_Y(.in(y_in), .shift_amt(iter_idx), .result(shifted_y));
+shifter PIPELINED_SHIFT_X(.in(x_in), .shift_amt(iter_idx), .result(shifted_x));
 
 sign_computer PIPELINED_SIGN_COMP(
     .y(y_in), .z(z_in), .mode(mode_in), 
@@ -75,13 +85,22 @@ always_ff@(posedge clk, posedge rst)
     end
     else begin
         valid_reg <= valid_in;
-        if (valid_in) begin    
-            coord_syst_reg <= coord_syst_in;
-            mode_reg <= mode_in;
-            post_proc_reg <= post_proc_in;
-            x_reg <= x_k;
-            y_reg <= y_k;
-            z_reg <= z_k;
+        if (valid_in) begin
+            if ((coord_syst_in != 2'b11) && (STAGE_IDX >= NB_ITER)) begin
+                coord_syst_reg <= coord_syst_in;
+                mode_reg <= mode_in;
+                post_proc_reg <= post_proc_in;
+                x_reg <= x_in;
+                y_reg <= y_in;
+                z_reg <= z_in;
+            end else begin  
+                coord_syst_reg <= coord_syst_in;
+                mode_reg <= mode_in;
+                post_proc_reg <= post_proc_in;
+                x_reg <= x_k;
+                y_reg <= y_k;
+                z_reg <= z_k;
+            end
         end
     end
 
