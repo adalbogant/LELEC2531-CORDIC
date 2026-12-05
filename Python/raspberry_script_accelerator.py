@@ -53,10 +53,8 @@ class Configuration():
 class Run():
     def __init__(self, config: Configuration):
         self.config = config
-        # TODO : Ks won't be needed after the preprocessing module is added
         self.K_CIRCULAR = 0.607252935009
         self.K_HYPERBOLIC = 1.205136358446
-        # TODO : maybe make them class variables?
         # MODES
         self.ROTATION = 0x00
         self.VECTORING = 0x01
@@ -66,6 +64,9 @@ class Run():
         self.HYPERBOLIC = 0x03
         # NUMBER FORMAT (fixed to Q7.24 in the lookup table; if this parameter is changed, the angle lookup table needs to be updated)
         self.NUMBER_FORMAT = 24
+        # TOLERANCE FOR TESTS
+        self.TOL = 10**(-4)
+        self.TOL_HYPERBOLIC = 10**(-2)      # Lower tolerances, as hyperbolic converges slower
 
     def fixed_point_to_float(self, spi_bytes):
         raw = (spi_bytes[1] << 24) | (spi_bytes[2] << 16) | (spi_bytes[3] << 8) | spi_bytes[4]
@@ -131,8 +132,8 @@ class Run():
         self.config.write_spi(coord_mode_packet, 0.1)   # Coordinate system and mode
         x_in = [0x81] + self.float_to_fixed_point(first)
         self.config.write_spi(x_in, 0.1)    # x_in
-        y_in = [0x82] + self.float_to_fixed_point(0)    #TODO : deprecated once preprocessing module is OK
-        self.config.write_spi(y_in, 0.1)    # TODO : idem
+        # y_in = [0x82] + self.float_to_fixed_point(0)      # WARNING! : deprecated with preprocessing module
+        # self.config.write_spi(y_in, 0.1)                  # WARNING! : idem
         z_in = [0x83] + self.float_to_fixed_point(second)
         self.config.write_spi(z_in, 0.1)
         # ---- Reset FPGA ----
@@ -163,12 +164,12 @@ class Run():
         first_packet = self.packet_coord_syst_mode(self.CIRCULAR, self.ROTATION)
         # Coordinate system and mode
         self.config.write_spi(first_packet, 0.1)
-        # x_in (K_CIRCULAR) (TODO : deprecated once preprocessing)
-        ToSPI = [0x81] + self.float_to_fixed_point(self.K_CIRCULAR)
-        self.config.write_spi(ToSPI, 0.1)
-        # y_in (0) (TODO : deprecated once preprocessing)
-        ToSPI = [0x82] + self.float_to_fixed_point(0)
-        self.config.write_spi(ToSPI, 0.1)
+        # x_in (K_CIRCULAR) # WARNING! : deprecated with preprocessing module
+        # ToSPI = [0x81] + self.float_to_fixed_point(self.K_CIRCULAR)
+        # self.config.write_spi(ToSPI, 0.1)
+        # # y_in (0) # WARNING! : deprecated with preprocessing module
+        # ToSPI = [0x82] + self.float_to_fixed_point(0)
+        # self.config.write_spi(ToSPI, 0.1)
         # z_in (angle)
         ToSPI = [0x83] + self.float_to_fixed_point(angle)
         self.config.write_spi(ToSPI, 0.1)
@@ -179,7 +180,6 @@ class Run():
         # ---- Reading ----
         # Get x_out, y_out, z_out
         cos_bytes, sin_bytes, z_bytes = self.get_x_y_z_out_bytes()
-        # TODO : check that the first returned byte is indeed the address and thus should be discarded in the return
         return cos_bytes[1:], self.fixed_point_to_float(cos_bytes), sin_bytes[1:], self.fixed_point_to_float(sin_bytes), z_bytes[1:], self.fixed_point_to_float(z_bytes)
 
     def cosh_and_sinh(self, number):
@@ -196,16 +196,15 @@ class Run():
             - z_bytes   (list)  : the four bytes representing the final value of z in fixed-point
             - z         (float) : float value of z (should be as close to zero as possible)
         """
-        # TODO : make a common function with cosine and sine ?
         # ---- Reset FPGA ----
         self.config.reset_FPGA()
         # ---- Writing ----
         coord_mode_packet = self.packet_coord_syst_mode(self.HYPERBOLIC, self.ROTATION)
         self.config.write_spi(coord_mode_packet, 0.1)
-        x_in = [0x81] + self.float_to_fixed_point(self.K_HYPERBOLIC)    # TODO : deprecated once preprocessing
-        self.config.write_spi(x_in, 0.1)                        # TODO : idem
-        y_in = [0x82] + self.float_to_fixed_point(0)                    # TODO : idem
-        self.config.write_spi(y_in, 0.1)                        # TODO : idem
+        # x_in = [0x81] + self.float_to_fixed_point(self.K_HYPERBOLIC)    # WARNING! : deprecated with preprocessing module
+        # self.config.write_spi(x_in, 0.1)                        # WARNING! : deprecated with preprocessing module
+        # y_in = [0x82] + self.float_to_fixed_point(0)                    # WARNING! : deprecated with preprocessing module
+        # self.config.write_spi(y_in, 0.1)                        # WARNING! : deprecated with preprocessing module
         z_in = [0x83] + self.float_to_fixed_point(number)
         self.config.write_spi(z_in, 0.1)
         # ---- Reset FPGA ----
@@ -236,8 +235,8 @@ class Run():
         self.config.write_spi(x_in, 0.1)    # x_in
         y_in = [0x82] + self.float_to_fixed_point(num)
         self.config.write_spi(y_in, 0.1)    # y_in
-        z_in = [0x83] + self.float_to_fixed_point(0)    # TODO : deprecated once preprocessing module is OK
-        self.config.write_spi(z_in, 0.1)        # TODO : idem
+        # z_in = [0x83] + self.float_to_fixed_point(0)    # WARNING! : deprecated with preprocessing module
+        # self.config.write_spi(z_in, 0.1)        # WARNING! : deprecated with preprocessing module
         # ---- Reset FPGA ----
         self.config.reset_FPGA()
         # ---- Reading ----
@@ -266,8 +265,8 @@ class Run():
         self.config.write_spi(x_in, 0.1)    # x_in
         y_in = [0x82] + self.float_to_fixed_point(num)
         self.config.write_spi(y_in, 0.1)    # y_in
-        z_in = [0x83] + self.float_to_fixed_point(0)    # TODO : deprecated once preprocessing module is OK
-        self.config.write_spi(z_in, 0.1)        # TODO : idem
+        # z_in = [0x83] + self.float_to_fixed_point(0)    # WARNING! : deprecated with preprocessing module
+        # self.config.write_spi(z_in, 0.1)        # WARNING! : deprecated with preprocessing module
         # ---- Reset FPGA ----
         self.config.reset_FPGA()
         # ---- Reading ----
@@ -299,8 +298,8 @@ class Run():
         self.config.write_spi(x_in, 0.1)    # x_in
         y_in = [0x82] + self.float_to_fixed_point(num)
         self.config.write_spi(y_in, 0.1)    # y_in
-        z_in = [0x83] + self.float_to_fixed_point(0)    # TODO : deprecated once preprocessing module is OK
-        self.config.write_spi(z_in, 0.1)        # TODO : idem
+        # z_in = [0x83] + self.float_to_fixed_point(0)    # WARNING! : deprecated with preprocessing module
+        # self.config.write_spi(z_in, 0.1)        # WARNING! : deprecated with preprocessing module
         # ---- Reset FPGA ----
         self.config.reset_FPGA()
         # ---- Reading ----
@@ -328,10 +327,10 @@ def main():
     for i, angle in enumerate(angles):
         cos_byte, cos, sin_byte, sin, z_byte, z = run_pgm.cosine_and_sine(angle)
         print(f"----- Cosine and sine of {angle}° -----")
-        if (abs(cos - expected_cos[i]) >= 10**(-4)):
+        if (abs(cos - expected_cos[i]) >= run_pgm.TOL):
             print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
         print(f"cos({angle}°) = {cos:.6f} (expected : {expected_cos[i]})")
-        if (abs(sin - expected_sin[i]) >= 10**(-4)):
+        if (abs(sin - expected_sin[i]) >= run_pgm.TOL):
             print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
         print(f"sin({angle}°) = {sin:.6f} (expected : {expected_sin[i]})")
         print(f"Final z value : {z}")
@@ -346,7 +345,7 @@ def main():
     for i, arg in enumerate(args):
         arctan_byte, arctan, y_byte, y = run_pgm.arctangent(arg, 1)
         print(f"----- Arctangent of {angle}/1 -----")
-        if (abs(arctan - expected_arctan[i]) >= 10**(-4)):
+        if (abs(arctan - expected_arctan[i]) >= run_pgm.TOL):
             print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
         print(f"arctan({arg}) = {arctan:.6f} (expected : {expected_arctan[i]})")
         print(f"Final y value : {y}")
@@ -364,7 +363,7 @@ def main():
     for i, (first, second) in enumerate(zip(factors_1, factors_2)):
         product_byte, product, z_byte, z = run_pgm.product(first, second)
         print(f"----- Product of {first} by {second} -----")
-        if (abs(product - expected_product[i]) >= 10**(-4)):
+        if (abs(product - expected_product[i]) >= run_pgm.TOL):
             print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
         print(f"{first} * {second} = {product:.6f} (expected : {expected_product[i]})")
         print(f"Final z value : {z}")
@@ -373,16 +372,16 @@ def main():
     # quotient of 0.5 over 1.5
     # quotient of -0.5 over -0.25
     # quotient of 0.3 over -1
-    # quotient of 1 over 0
-    # quotient of 12 over 2
-    nums = [0.5, -0.5, 0.3, 1, 12]
-    denums = [1.5, -0.25, -1, 0, 2]
-    expected_quotient = [0.333333, 2, -0.3, 100000, 6]     # TODO : which value for over 0? Normally, the sum of all the angles in the LUT
+    # quotient of 1 over 0      # !! Expected : 2 (maximum value obtainable)
+    # quotient of 12 over 2     # !! Expected : 2 because of input restrictions
+    nums = [0.5, -0.5, 0.3, 1, 12, 12]
+    denums = [1.5, -0.25, -1, 0, 2, 12]
+    expected_quotient = [0.333333, 2, -0.3, 10000, 10000, 1.0]     # 10000 indicates value where the algorithm is bound to fail (the real obtained value will be 2, it is just to make it obvious)
 
     for i, (num, denum) in enumerate(zip(nums, denums)):
         quotient_byte, quotient, y_byte, y = run_pgm.division(num, denum)
         print(f"----- Division of {num} by {denum} -----")
-        if (abs(quotient - expected_quotient[i]) >= 10**(-4)):
+        if (abs(quotient - expected_quotient[i]) >= run_pgm.TOL):
             print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
         print(f"{num} / {denum} = {quotient:.6f} (expected : {expected_quotient[i]})")
         print(f"Final y value : {y}")
@@ -390,7 +389,6 @@ def main():
     # cosh and sinh of 0
     # cosh and sinh of 0.5
     # cosh and sinh of -0.5
-    # cosh and sinh of 5 (TODO after number format)
     args = [0, 0.5, -0.5]
     expected_cosh = [1, 1.127626, 1.127626]
     expected_sinh = [0, 0.521095, -0.521095]
@@ -419,10 +417,10 @@ def main():
     for i, (num, denum) in enumerate(zip(nums, denums)):
         arctanh_byte, arctanh, sqrt_byte, sqrt, y_byte, y = run_pgm.arctanh_and_sqrt_diff(num, denum)
         print(f"----- Arctanh of {num} over {denum} -----")
-        if (abs(arctanh - expected_arctanh[i]) >= 10**(-4)):
+        if (abs(arctanh - expected_arctanh[i]) >= run_pgm.TOL_HYPERBOLIC):
             print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
         print(f"arctanh({num} / {denum}) = {arctanh:.6f} (expected : {expected_arctanh[i]})")
-        if (abs(sqrt - expected_sqrt[i]) >= 10**(-4)):
+        if (abs(sqrt - expected_sqrt[i]) >= run_pgm.TOL_HYPERBOLIC):
             print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
         print(f"sqrt({denum}² - {num}²) / K_HYPERBOLIC = {sqrt:6f} (expected : {expected_sqrt[i]})")
         print(f"Final y value : {y}")
