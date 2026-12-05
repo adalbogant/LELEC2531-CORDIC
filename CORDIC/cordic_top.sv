@@ -31,7 +31,7 @@ cordic #(.NB_ITER(NB_ITER)) CORDIC_ALGORITHM (
     done_cordic, post_proc_cordic
 );
 
-cordic_postrocessing POSTPROCESSING (
+cordic_postprocessing POSTPROCESSING (
     clk, rst,
     x_cordic, y_cordic, z_cordic,
     done_cordic, post_proc_cordic,

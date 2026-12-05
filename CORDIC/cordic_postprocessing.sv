@@ -1,4 +1,4 @@
-module cordic_postrocessing (
+module cordic_postprocessing (
     input logic clk, rst,
     input logic signed [31:0] x_cordic, y_cordic, z_cordic,
     input logic done, post_proc_cfg,
