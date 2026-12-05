@@ -3,3 +3,4 @@
 *.wlf
 work
 angle_lut_32.sv
+Quartus-Pipelined\simulation\modelsim\student_simul.txt
