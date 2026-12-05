@@ -89,7 +89,7 @@ input logic 		     [1:0]		GPIO_1_IN
 	arm arm(clk, reset, PCF, InstrF, MemWriteM, DataAdrM, WriteDataM, ReadDataM);
 	imem imem(PCF, InstrF);
 	dmem dmem(clk, cs_dmem, MemWriteM, DataAdrM, WriteDataM, ReadData_dmem);
-	cordic_top #(.NB_ITER(32)) cordic(
+	cordic_pipelined_top #(.NB_ITER(32)) cordic(
 					clk, reset, cordic_start, 
 				 	cordic_x_init, cordic_y_init, cordic_z_init, 
 					cordic_mode, 

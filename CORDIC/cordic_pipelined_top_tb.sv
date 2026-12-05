@@ -48,6 +48,25 @@ module cordic_pipelined_top_tb;
         .done(done)
     );
 
+	// ------------------------------------------------
+	// Pipeline throughput test
+	// ------------------------------------------------
+
+	localparam integer BURST_SIZE = 5;
+
+	real burst_angles [0:BURST_SIZE-1];
+	real burst_expected_x [0:BURST_SIZE-1];
+	real burst_expected_y [0:BURST_SIZE-1];
+
+	integer burst_received;
+	integer burst_errors;
+	integer burst_cycle_count;
+	integer last_done_cycle;
+
+	logic burst_active;
+
+	real burst_actual_x, burst_actual_y;
+
     // ------------------------------------------------
     // Clock generation
     // ------------------------------------------------
@@ -70,6 +89,86 @@ module cordic_pipelined_top_tb;
     function real abs_real(input real value);
         abs_real = (value < 0.0) ? -value : value;
     endfunction
+
+	// ------------------------------------------------
+	// Pipeline output monitor
+	// ------------------------------------------------
+
+	always @(negedge clk) begin
+
+		if (burst_active) begin
+
+			burst_cycle_count = burst_cycle_count + 1;
+
+			if (done === 1'b1) begin
+
+				if (burst_received < BURST_SIZE) begin
+
+					// Read current result
+					burst_actual_x = to_real($signed(x_out));
+					burst_actual_y = to_real($signed(y_out));
+
+					$display(
+						"BURST OUTPUT %0d | cycle=%0d | x=%f | y=%f",
+						burst_received + 1,
+						burst_cycle_count,
+						burst_actual_x,
+						burst_actual_y
+					);
+
+					// Check numerical result
+					if (abs_real(burst_actual_x -
+								burst_expected_x[burst_received]) >= TOL) begin
+
+						$display("  FAIL X | expected=%f, got=%f",
+								burst_expected_x[burst_received],
+								burst_actual_x);
+
+						burst_errors = burst_errors + 1;
+					end
+
+					if (abs_real(burst_actual_y -
+								burst_expected_y[burst_received]) >= TOL) begin
+
+						$display("  FAIL Y | expected=%f, got=%f",
+								burst_expected_y[burst_received],
+								burst_actual_y);
+
+						burst_errors = burst_errors + 1;
+					end
+
+					// Check that outputs are consecutive
+					if (burst_received > 0) begin
+
+						if ((burst_cycle_count - last_done_cycle) != 1) begin
+
+							$display(
+								"  FAIL THROUGHPUT | gap between outputs: %0d cycles",
+								burst_cycle_count - last_done_cycle
+							);
+
+							burst_errors = burst_errors + 1;
+
+						end
+
+					end
+
+					last_done_cycle = burst_cycle_count;
+					burst_received = burst_received + 1;
+
+				end else begin
+
+					// More outputs than inputs
+					$display("  FAIL | Unexpected additional output");
+					burst_errors = burst_errors + 1;
+
+				end
+
+			end
+
+		end
+
+	end
 
     // ------------------------------------------------
     // Test task
@@ -191,6 +290,145 @@ module cordic_pipelined_top_tb;
 
     endtask
 
+	// ------------------------------------------------
+	// Pipeline throughput test
+	// ------------------------------------------------
+
+	task automatic test_pipeline_throughput;
+
+		integer i;
+		integer wait_cycles;
+
+		real angle;
+
+		begin
+
+			$display("\n----------------------------------------");
+			$display("       PIPELINE THROUGHPUT TEST");
+			$display("----------------------------------------");
+
+			// Wait until previous computation is finished
+			wait (done === 1'b0);
+
+			// Prepare the expected results
+			burst_angles[0] = -PI/3.0;
+			burst_angles[1] = -PI/6.0;
+			burst_angles[2] = 0.0;
+			burst_angles[3] = PI/6.0;
+			burst_angles[4] = PI/3.0;
+
+			for (i = 0; i < BURST_SIZE; i = i + 1) begin
+
+				burst_expected_x[i] = $cos(burst_angles[i]);
+				burst_expected_y[i] = $sin(burst_angles[i]);
+
+			end
+
+			// Initialize scoreboard
+			burst_received = 0;
+			burst_errors = 0;
+			burst_cycle_count = 0;
+			last_done_cycle = -1;
+
+			// Enable the output monitor
+			@(posedge clk);
+			burst_active = 1'b1;
+
+			// ----------------------------------------
+			// Send one operation per cycle
+			// ----------------------------------------
+
+			start = 1'b1;
+			mode = ROTATION;
+			coord_syst = CIRCULAR;
+
+			for (i = 0; i < BURST_SIZE; i = i + 1) begin
+
+				@(negedge clk);
+
+				angle = burst_angles[i];
+
+				x_in = to_fixed(0.0);
+				y_in = to_fixed(0.0);
+				z_in = to_fixed(angle);
+
+				$display(
+					"BURST INPUT  %0d | angle=%f",
+					i + 1,
+					angle
+				);
+
+			end
+
+			// Stop sending new operations
+			@(negedge clk);
+			start = 1'b0;
+
+			// ----------------------------------------
+			// Wait for all results
+			// ----------------------------------------
+
+			wait_cycles = 0;
+
+			while ((burst_received < BURST_SIZE) &&
+				(wait_cycles < MAX_CYCLES + BURST_SIZE)) begin
+
+				@(negedge clk);
+				#1;
+
+				wait_cycles = wait_cycles + 1;
+
+			end
+
+			// Check that all operations produced a result
+			if (burst_received != BURST_SIZE) begin
+
+				$display(
+					"FAIL | Expected %0d outputs, received %0d",
+					BURST_SIZE,
+					burst_received
+				);
+
+				burst_errors = burst_errors + 1;
+
+			end
+
+			// Allow one extra cycle to detect unexpected outputs
+			@(negedge clk);
+			#1;
+
+			// Disable the monitor
+			@(posedge clk);
+			burst_active = 1'b0;
+
+			// ----------------------------------------
+			// Final result
+			// ----------------------------------------
+
+			$display("----------------------------------------");
+			$display("Pipeline operations sent : %0d", BURST_SIZE);
+			$display("Pipeline outputs received: %0d", burst_received);
+			$display("Errors                    : %0d", burst_errors);
+			$display("----------------------------------------");
+
+			if (burst_errors == 0) begin
+
+				$display("PIPELINE THROUGHPUT TEST: PASSED");
+				passed = passed + 1;
+
+			end else begin
+
+				$display("PIPELINE THROUGHPUT TEST: FAILED");
+				failed = failed + 1;
+
+			end
+
+			$display("----------------------------------------");
+
+		end
+
+	endtask
+
     // ------------------------------------------------
     // Main test sequence
     // ------------------------------------------------
@@ -200,6 +438,7 @@ module cordic_pipelined_top_tb;
         // Initialization
         rst = 1'b1;
         start = 1'b0;
+		burst_active = 1'b0;
 
         x_in = 0;
         y_in = 0;
@@ -423,6 +662,11 @@ module cordic_pipelined_top_tb;
              0, 0, 0.867301,
              TEST_Z, TOL_HYPERBOLIC);
 
+		// ----------------------------------------
+		// 7. PIPELINE THROUGHPUT
+		// ----------------------------------------
+
+		test_pipeline_throughput();
 
         // --------------------------------------------
         // FINAL SUMMARY
