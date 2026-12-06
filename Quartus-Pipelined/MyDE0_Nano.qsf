@@ -564,6 +564,13 @@ set_global_assignment -name SLD_NODE_PARAMETER_ASSIGNMENT "SLD_INVERSION_MASK_LE
 set_global_assignment -name SLD_NODE_PARAMETER_ASSIGNMENT "SLD_TRIGGER_PIPELINE=0" -section_id auto_signaltap_0
 set_global_assignment -name SLD_NODE_PARAMETER_ASSIGNMENT "SLD_RAM_PIPELINE=0" -section_id auto_signaltap_0
 set_global_assignment -name SLD_NODE_PARAMETER_ASSIGNMENT "SLD_COUNTER_PIPELINE=0" -section_id auto_signaltap_0
+set_global_assignment -name SYSTEMVERILOG_FILE sync_fifo.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../CORDIC/cordic_preprocessing.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../CORDIC/cordic_postprocessing.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../CORDIC/cordic_top.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../CORDIC/cordic_stage.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../CORDIC/cordic_pipelined_top.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../CORDIC/cordic_pipelined.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../CORDIC/cordic_adder.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../CORDIC/sign_computer.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../CORDIC/shifter.sv
