@@ -128,11 +128,6 @@ class Run():
             for packet in operation:
                 self.config.write_spi(packet, 0.1)
 
-        # TODO : debug
-        print("SPI MOSI registers:")
-        for address in range(16):
-            print(f"Register {address:02X}: {self.config.read_spi(address)}")
-
         self.config.reset_FPGA()
         sleep(0.5)
 
@@ -378,7 +373,7 @@ def main():
         if (abs(result_cos_sin['x'][op_num] - expected_cos[op_num]) >= run_pgm.TOL):
             print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
         print(f"cos({angles[op_num]}°) = {result_cos_sin['x'][op_num]:.6f} (expected : {expected_cos[op_num]})")
-        if (abs(result_cos_sin['y'][op_num] - expected_sin[i]) >= run_pgm.TOL):
+        if (abs(result_cos_sin['y'][op_num] - expected_sin[op_num]) >= run_pgm.TOL):
             print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
         print(f"sin({angles[op_num]}°) = {result_cos_sin['y'][op_num]:.6f} (expected : {expected_sin[op_num]})")
     

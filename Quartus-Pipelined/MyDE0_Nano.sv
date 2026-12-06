@@ -143,12 +143,13 @@ input logic 		     [1:0]		GPIO_1_IN
 
 	assign output_fifo_din = {cordic_x_out, cordic_y_out, cordic_z_out, cycle_counter};
 	assign {result_x, result_y, result_z, result_cycle_counter} = output_fifo_dout;
-	assign output_fifo_wr = cordic_done;
 	
 	logic output_fifo_wr;
 	logic output_fifo_rd;
 	logic output_fifo_full;
 	logic output_fifo_empty;
+
+	assign output_fifo_wr = cordic_done;
 
 	sync_fifo #(
 		.WIDTH(128),

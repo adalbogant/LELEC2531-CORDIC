@@ -48,15 +48,19 @@ OLD FORMAT:
 
 # Organisation
 ## Absolument
+- Performance measurements (A deux, ce jeudi)
+- Récupérer le cycle de sortie pour la version itérative
+- Ajouter les autres opérations dans les batches pour la version pipelined (dans le script python)
+- Faire la version CPU
+- Moyen de le faire en non-volatile ?
 - DONE : Preprocessing Unit (Maëlle)
 	- Réduction de quadrant
 	- Negate the values en vectoring (QUESTION : Est-ce qu'il faut ajuster le quadrant pour la tangente ? Pour les autres ?)
 	- Initialize "implicit" values (genre y à 0, x à K, ce genre de trucs)
 - DONE : Change number format to Q7.24 (Maëlle)
 	- Est-ce que Q7.24 n'est pas un peu excessif, avec les bornes de convergence déjà restrictive ?
-- Performance measurements (A deux, ce jeudi)
 - DONE : Ecrire les cas dans le script Raspberry (Maëlle)
 - DONE : Reduce iteration number from 32 to 16
-- Trouver / demander comment faire à la présentation puisque pas le wifi
+- DONE : Trouver / demander comment faire à la présentation puisque pas le wifi
 ## If time allows
-- Pipelined architecture
+- DONE : Pipelined architecture
