@@ -1,0 +1,713 @@
+m255
+K4
+z2
+13
+!s112 1.1
+!i10d 8192
+!i10e 25
+!i10f 100
+cModel Technology
+Z0 dC:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/simulation/modelsim
+vadder
+Z1 DXx6 sv_std 3 std 0 22 AD7iAPLo6nTIKk<N0eo=D3
+Z2 !s110 1796337216
+!i10b 1
+!s100 ><3DJd?>>J6PobJBz;i042
+IKJ3b8BlQ5jOMAf_UFN=RT0
+Z3 VDg1SIo80bB@j0V0VzS_@n1
+Z4 !s105 MyARM_Pipelined_sv_unit
+S1
+R0
+Z5 w1794563135
+Z6 8C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyARM_Pipelined.sv
+Z7 FC:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyARM_Pipelined.sv
+L0 340
+Z8 OV;L;10.5b;63
+r1
+!s85 0
+31
+Z9 !s108 1796337216.000000
+Z10 !s107 C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyARM_Pipelined.sv|
+Z11 !s90 -reportprogress|300|-sv|-work|work|+incdir+C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined|C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyARM_Pipelined.sv|
+!i113 1
+Z12 o-sv -work work
+Z13 !s92 -sv -work work +incdir+C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined
+Z14 tCvgOpt 0
+valu
+R1
+R2
+!i10b 1
+!s100 ^jSLMoclTcM=6i@[d10_Q1
+Ij6;6_O]89n<@a:T?@0oF>3
+R3
+R4
+S1
+R0
+R5
+R6
+R7
+L0 312
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 1
+R12
+R13
+R14
+vangle_lut
+R1
+R2
+!i10b 1
+!s100 LJ4b>226B48cI4:cVYZ6]1
+I=IIGEjJ;=Z3[BAgm?4bJh3
+R3
+!s105 angle_lut_sv_unit
+S1
+R0
+w1796245664
+8C:/Users/rence/lelec2531/project_cordic/CORDIC/angle_lut.sv
+FC:/Users/rence/lelec2531/project_cordic/CORDIC/angle_lut.sv
+L0 1
+R8
+r1
+!s85 0
+31
+Z15 !s108 1796337215.000000
+!s107 C:/Users/rence/lelec2531/project_cordic/CORDIC/angle_lut.sv|
+!s90 -reportprogress|300|-sv|-work|work|+incdir+C:/Users/rence/lelec2531/project_cordic/CORDIC|C:/Users/rence/lelec2531/project_cordic/CORDIC/angle_lut.sv|
+!i113 1
+R12
+Z16 !s92 -sv -work work +incdir+C:/Users/rence/lelec2531/project_cordic/CORDIC
+R14
+varm
+R1
+R2
+!i10b 1
+!s100 8]?K:4>Y:QdaG0b2QcSa<2
+I8k4Q@1]I==z>ef7fFc^JH0
+R3
+R4
+S1
+R0
+R5
+R6
+R7
+L0 1
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 1
+R12
+R13
+R14
+vconditional
+R1
+R2
+!i10b 1
+!s100 bh0<nY5]3cfYcT__jaj[N1
+I5H7RjUBdlK49D=VV1BL`E0
+R3
+R4
+S1
+R0
+R5
+R6
+R7
+L0 134
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 1
+R12
+R13
+R14
+vcontroller
+R1
+R2
+!i10b 1
+!s100 ;`O?3PS8TMc0KFOicn?;Z2
+I>hm4hnEl5[Q9WeclQjMVQ3
+R3
+R4
+S1
+R0
+R5
+R6
+R7
+L0 39
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 1
+R12
+R13
+R14
+vcordic
+R1
+Z17 !s110 1796337215
+!i10b 1
+!s100 2K43fUf^lERF>^;TD=>oF0
+I`^[f<mMDcSW5a^=TaUBEf2
+R3
+!s105 cordic_sv_unit
+S1
+R0
+w1796328556
+8C:/Users/rence/lelec2531/project_cordic/CORDIC/cordic.sv
+FC:/Users/rence/lelec2531/project_cordic/CORDIC/cordic.sv
+L0 1
+R8
+r1
+!s85 0
+31
+R15
+!s107 C:/Users/rence/lelec2531/project_cordic/CORDIC/cordic.sv|
+!s90 -reportprogress|300|-sv|-work|work|+incdir+C:/Users/rence/lelec2531/project_cordic/CORDIC|C:/Users/rence/lelec2531/project_cordic/CORDIC/cordic.sv|
+!i113 1
+R12
+R16
+R14
+vcordic_adder
+R1
+R17
+!i10b 1
+!s100 8Y5^VT>f7_izS:=S7HZ@l2
+IgBVA?@^X>7U=A@YNfDKVh3
+R3
+!s105 cordic_adder_sv_unit
+S1
+R0
+w1796241183
+8C:/Users/rence/lelec2531/project_cordic/CORDIC/cordic_adder.sv
+FC:/Users/rence/lelec2531/project_cordic/CORDIC/cordic_adder.sv
+L0 1
+R8
+r1
+!s85 0
+31
+R15
+!s107 C:/Users/rence/lelec2531/project_cordic/CORDIC/cordic_adder.sv|
+!s90 -reportprogress|300|-sv|-work|work|+incdir+C:/Users/rence/lelec2531/project_cordic/CORDIC|C:/Users/rence/lelec2531/project_cordic/CORDIC/cordic_adder.sv|
+!i113 1
+R12
+R16
+R14
+vdatapath
+R1
+R2
+!i10b 1
+!s100 PmgV^90JZUGe<AdeM@X620
+IekFBADT6>19C0XXnhH9@V2
+R3
+R4
+S1
+R0
+R5
+R6
+R7
+L0 171
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 1
+R12
+R13
+R14
+vdmem
+R1
+R2
+!i10b 1
+!s100 GH0i^R`E]^`zS^KQ=ZSK53
+I[AP>HIMEARRXQW2jhHKl32
+R3
+Z18 !s105 MyDE0_Nano_sv_unit
+S1
+R0
+Z19 w1795771794
+Z20 8C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyDE0_Nano.sv
+Z21 FC:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyDE0_Nano.sv
+L0 219
+R8
+r1
+!s85 0
+31
+R9
+Z22 !s107 C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyDE0_Nano.sv|
+Z23 !s90 -reportprogress|300|-sv|-work|work|+incdir+C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined|C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyDE0_Nano.sv|
+!i113 1
+R12
+R13
+R14
+veqcmp
+R1
+R2
+!i10b 1
+!s100 mo<G68_JRb`XgkaM0^>]A0
+IQN2mj;O?@T9ngfEebL^fi3
+R3
+R4
+S1
+R0
+R5
+R6
+R7
+L0 408
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 1
+R12
+R13
+R14
+vextend
+R1
+R2
+!i10b 1
+!s100 SiFkF?[BHGR02@U6z?0JE1
+IE`Ag5oG2]7kVZ>QR>;h8E0
+R3
+R4
+S1
+R0
+R5
+R6
+R7
+L0 298
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 1
+R12
+R13
+R14
+vflopenr
+R1
+R2
+!i10b 1
+!s100 O_Q12dL@Sf4;UF3_XjEEl0
+I:X5I]4F2JlZ2]f?T2SOVV2
+R3
+R4
+S1
+R0
+R5
+R6
+R7
+L0 346
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 1
+R12
+R13
+R14
+vflopenrc
+R1
+R2
+!i10b 1
+!s100 d5h:WX_H0kBnCXgl7=QM]3
+I35OkgbO6;4c3VOLGReX^L2
+R3
+R4
+S1
+R0
+R5
+R6
+R7
+L0 368
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 1
+R12
+R13
+R14
+vflopr
+R1
+R2
+!i10b 1
+!s100 ILad_YSKEbM4Q7T2W8UB12
+IiJhJTbdc8?i9U`eBW_ej<1
+R3
+R4
+S1
+R0
+R5
+R6
+R7
+L0 357
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 1
+R12
+R13
+R14
+vfloprc
+R1
+R2
+!i10b 1
+!s100 <KARzi6IlYV<PzJ8cRIbe0
+Ie[K1oDTXez_EnY`fMM=AH1
+R3
+R4
+S1
+R0
+R5
+R6
+R7
+L0 381
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 1
+R12
+R13
+R14
+vFSM_control_unit
+R1
+R17
+!i10b 1
+!s100 ?Dgf6kc?6:0JRk>PZ>@Z^1
+I@G49W:3RZccRm?EbjFLCT1
+R3
+!s105 FSM_control_unit_sv_unit
+S1
+R0
+w1796241331
+8C:/Users/rence/lelec2531/project_cordic/CORDIC/FSM_control_unit.sv
+FC:/Users/rence/lelec2531/project_cordic/CORDIC/FSM_control_unit.sv
+L0 1
+R8
+r1
+!s85 0
+31
+R15
+!s107 C:/Users/rence/lelec2531/project_cordic/CORDIC/FSM_control_unit.sv|
+!s90 -reportprogress|300|-sv|-work|work|+incdir+C:/Users/rence/lelec2531/project_cordic/CORDIC|C:/Users/rence/lelec2531/project_cordic/CORDIC/FSM_control_unit.sv|
+!i113 1
+R12
+R16
+R14
+n@f@s@m_control_unit
+vhazard
+R1
+R2
+!i10b 1
+!s100 6f`T;AIQ=ADfB5i`;gzSn0
+I8hRodH`[3<KXUZh<>_JkN2
+R3
+R4
+S1
+R0
+R5
+R6
+R7
+L0 242
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 1
+R12
+R13
+R14
+vimem
+R1
+R2
+!i10b 1
+!s100 C@c`8?_PV9eL2BH4dCVcI3
+I5E794TW16ML5noc<>kDYS1
+R3
+R18
+S1
+R0
+R19
+R20
+R21
+L0 231
+R8
+r1
+!s85 0
+31
+R9
+R22
+R23
+!i113 1
+R12
+R13
+R14
+vmux2
+R1
+R2
+!i10b 1
+!s100 Z8bO;[[`Gm0`dFAge;`TY2
+ICRh?VL;cdalIizI248B5`0
+R3
+R4
+S1
+R0
+R5
+R6
+R7
+L0 394
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 1
+R12
+R13
+R14
+vmux3
+R1
+R2
+!i10b 1
+!s100 P22NARmdM0Fo5Z:HU[22@1
+IQ5G[3]c21RE3e?IRX;7AJ1
+R3
+R4
+S1
+R0
+R5
+R6
+R7
+L0 401
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 1
+R12
+R13
+R14
+vmux_2to1
+R1
+R17
+!i10b 1
+!s100 7HoXEzaY9D3dY=2:RmHRa2
+I;^hgUk=c;U9R<PLY2QAFa1
+R3
+!s105 mux_2to1_sv_unit
+S1
+R0
+w1792738725
+8C:/Users/rence/lelec2531/project_cordic/CORDIC/mux_2to1.sv
+FC:/Users/rence/lelec2531/project_cordic/CORDIC/mux_2to1.sv
+L0 1
+R8
+r1
+!s85 0
+31
+R15
+!s107 C:/Users/rence/lelec2531/project_cordic/CORDIC/mux_2to1.sv|
+!s90 -reportprogress|300|-sv|-work|work|+incdir+C:/Users/rence/lelec2531/project_cordic/CORDIC|C:/Users/rence/lelec2531/project_cordic/CORDIC/mux_2to1.sv|
+!i113 1
+R12
+R16
+R14
+vMyDE0_Nano
+R1
+R2
+!i10b 1
+!s100 789JhD@]o9g]fS@VTbdYH1
+IfO?LPN0]Z9zDEd2kNAJgX2
+R3
+R18
+S1
+R0
+R19
+R20
+R21
+L0 6
+R8
+r1
+!s85 0
+31
+R9
+R22
+R23
+!i113 1
+R12
+R13
+R14
+n@my@d@e0_@nano
+vMyTestbench
+R1
+R2
+!i10b 1
+!s100 oD`oYg9YaSj9=S[>LSDmN2
+IYU`H_LlR?K9N9GfAPF[FD2
+R3
+!s105 MyTestbench_sv_unit
+S1
+R0
+R5
+8C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyTestbench.sv
+FC:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyTestbench.sv
+L0 3
+R8
+r1
+!s85 0
+31
+R9
+!s107 C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyTestbench.sv|
+!s90 -reportprogress|300|-sv|-work|work|+incdir+C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined|C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MyTestbench.sv|
+!i113 1
+R12
+R13
+R14
+n@my@testbench
+vregfile
+R1
+R2
+!i10b 1
+!s100 `810>AjfXPF7e[@]VT<E]2
+I?2lNY=A2Tcj4ADhKjeK^<0
+R3
+R4
+S1
+R0
+R5
+R6
+R7
+L0 276
+R8
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 1
+R12
+R13
+R14
+vshifter
+R1
+R17
+!i10b 1
+!s100 6=n04iD[`_kPhM3@meMS32
+I:MEW3R9dkhPcz9jj[J8d`3
+R3
+!s105 shifter_sv_unit
+S1
+R0
+w1792682608
+8C:/Users/rence/lelec2531/project_cordic/CORDIC/shifter.sv
+FC:/Users/rence/lelec2531/project_cordic/CORDIC/shifter.sv
+L0 1
+R8
+r1
+!s85 0
+31
+R15
+!s107 C:/Users/rence/lelec2531/project_cordic/CORDIC/shifter.sv|
+!s90 -reportprogress|300|-sv|-work|work|+incdir+C:/Users/rence/lelec2531/project_cordic/CORDIC|C:/Users/rence/lelec2531/project_cordic/CORDIC/shifter.sv|
+!i113 1
+R12
+R16
+R14
+vsign_computer
+R1
+R17
+!i10b 1
+!s100 zUWk@2PN2HEB_CNifohD00
+Ioj][z]^zUb;Q:bBi`ACWL0
+R3
+!s105 sign_computer_sv_unit
+S1
+R0
+w1792738845
+8C:/Users/rence/lelec2531/project_cordic/CORDIC/sign_computer.sv
+FC:/Users/rence/lelec2531/project_cordic/CORDIC/sign_computer.sv
+L0 1
+R8
+r1
+!s85 0
+31
+R15
+!s107 C:/Users/rence/lelec2531/project_cordic/CORDIC/sign_computer.sv|
+!s90 -reportprogress|300|-sv|-work|work|+incdir+C:/Users/rence/lelec2531/project_cordic/CORDIC|C:/Users/rence/lelec2531/project_cordic/CORDIC/sign_computer.sv|
+!i113 1
+R12
+R16
+R14
+vspi_slave
+R1
+R2
+!i10b 1
+!s100 LD07[>W@GY2ZRJDYAG=mD2
+IabEi4D`N7k5ib[LMK6l@K2
+R3
+!s105 MySPI_sv_unit
+S1
+R0
+R5
+8C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MySPI.sv
+FC:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MySPI.sv
+L0 6
+R8
+r1
+!s85 0
+31
+R9
+!s107 C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MySPI.sv|
+!s90 -reportprogress|300|-sv|-work|work|+incdir+C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined|C:/Users/rence/lelec2531/project_cordic/Quartus-Pipelined/MySPI.sv|
+!i113 1
+R12
+R13
+R14

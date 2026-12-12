@@ -7,7 +7,8 @@ module arm(	input  logic        clk, reset,
 				output logic 		  MemWriteM,
 				output logic [31:0] ALUOutM, WriteDataM, input logic [31:0] ReadDataM);
 
-logic [1:0] RegSrcD, ImmSrcD, ALUControlE;
+logic [1:0] RegSrcD, ImmSrcD;
+logic [2:0] ALUControlE; // ALUControl goes from 2 to 3 bits to be able to handle more operations (for shifting, MOV)
 logic ALUSrcE, BranchTakenE, MemtoRegW, PCSrcW, RegWriteW; logic [3:0] ALUFlagsE;
 logic [31:0] InstrD;
 logic RegWriteM, MemtoRegE, PCWrPendingF;
@@ -44,7 +45,7 @@ module controller(input  logic         clk, reset,
                   input  logic [3:0]   ALUFlagsE,
 						output logic [1:0]	RegSrcD, ImmSrcD,
 						output logic			ALUSrcE, BranchTakenE,
-						output logic [1:0]	ALUControlE,
+						output logic [2:0]	ALUControlE, // 3 bits instead of 2
 						output logic			MemWriteM,
 						output logic			MemtoRegW, PCSrcW, RegWriteW,
 						// hazard interface
@@ -54,7 +55,7 @@ module controller(input  logic         clk, reset,
 
 logic [9:0] controlsD;
 logic       CondExE, ALUOpD;
-logic [1:0] ALUControlD;
+logic [2:0] ALUControlD; // 3 bits instead of 2
 logic       ALUSrcD;
 
 logic			MemtoRegD, MemtoRegM;
@@ -81,18 +82,20 @@ assign {RegSrcD, ImmSrcD, ALUSrcD, MemtoRegD,
 
 always_comb
 	if (ALUOpD) begin // which Data-processing Instr?
+    // Change the cases into 3-bit-wide numbers
 		case(InstrD[24:21])
-			4'b0100: ALUControlD = 2'b00; // ADD
-			4'b0010: ALUControlD = 2'b01; // SUB
-			4'b0000: ALUControlD = 2'b10; // AND
-			4'b1100: ALUControlD = 2'b11; // ORR
-			default: ALUControlD = 2'bx;  // unimplemented
+			4'b0100: ALUControlD = 3'b000; // ADD
+			4'b0010: ALUControlD = 3'b001; // SUB
+			4'b0000: ALUControlD = 3'b010; // AND
+			4'b1100: ALUControlD = 3'b011; // ORR
+      4'b1101: ALUControlD = 3'b100; // ASR (Arithmetic Right Shift)
+			default: ALUControlD = 3'bx;  // unimplemented
 		endcase
 
 		FlagWriteD[1] = InstrD[20]; // update N and Z Flags if S bit is set
-		FlagWriteD[0] = InstrD[20] & (ALUControlD == 2'b00 | ALUControlD == 2'b01);
+		FlagWriteD[0] = InstrD[20] & (ALUControlD == 3'b000 | ALUControlD == 3'b001);
     end else begin
-      ALUControlD = 2'b00; // perform addition for non-dataprocessing instr
+      ALUControlD = 3'b000; // perform addition for non-dataprocessing instr
       FlagWriteD  = 2'b00; // don't update Flags
 	 end
 
@@ -104,7 +107,7 @@ floprc #(7) flushedregsE(clk, reset, FlushE,
 	{FlagWriteD, BranchD, MemWriteD, RegWriteD, PCSrcD, MemtoRegD},
 	{FlagWriteE, BranchE, MemWriteE, RegWriteE, PCSrcE, MemtoRegE});
 
-flopr #(3)  regsE(clk, reset, {ALUSrcD, ALUControlD},{ALUSrcE, ALUControlE});
+flopr #(4)  regsE(clk, reset, {ALUSrcD, ALUControlD},{ALUSrcE, ALUControlE}); // Since now ALUControl is 3 bits, it concatenates to 4.
 flopr #(4) condregE(clk, reset, InstrD[31:28], CondE);
 flopr #(4) flagsreg(clk, reset, FlagsNextE, FlagsE);
 
@@ -174,7 +177,7 @@ endmodule
 module datapath(	input  logic        	clk, reset,
 						input  logic [1:0]  	RegSrcD, ImmSrcD,
 						input  logic 			ALUSrcE, BranchTakenE,
-						input  logic [1:0] 	ALUControlE,
+						input  logic [2:0] 	ALUControlE, // 3 bits instead of 2
 						input  logic 			MemtoRegW, PCSrcW, RegWriteW,
 						output logic [31:0] 	PCF,
 						input  logic [31:0] 	InstrF,
@@ -192,7 +195,8 @@ logic [31:0] ExtImmD, rd1D, rd2D, PCPlus8D;
 logic [31:0] rd1E, rd2E, ExtImmE, SrcAE, SrcBE, WriteDataE, ALUResultE;
 logic [31:0] ReadDataW, ALUOutW, ResultW;
 logic [3:0]  RA1D, RA2D, RA1E, RA2E, WA3E, WA3M, WA3W;
-logic 		 Match_1D_E, Match_2D_E;
+logic [4:0]  shamt5E; // Shift Amount on 5 bits for Execute stage
+logic 		   Match_1D_E, Match_2D_E;
 
 // Fetch stage
 mux2 #(32) pcnextmux(PCPlus4F, ResultW, PCSrcW, PCnext1F);
@@ -212,13 +216,14 @@ extend 	 		ext(InstrD[23:0], ImmSrcD, ExtImmD);
 flopr #(32) rd1reg(clk, reset, rd1D, rd1E);
 flopr #(32) rd2reg(clk, reset, rd2D, rd2E);
 flopr #(32) immreg(clk, reset, ExtImmD, ExtImmE);
+flopr #(5)  shamtreg(clk, reset, InstrD[11:7], shamt5E); // Shift amount
 flopr #(4)  wa3ereg(clk, reset, InstrD[15:12], WA3E);
 flopr #(4)  ra1reg(clk, reset, RA1D, RA1E);
 flopr #(4)  ra2reg(clk, reset, RA2D, RA2E);
 mux3 #(32)  byp1mux(rd1E, ResultW, ALUOutM, ForwardAE, SrcAE);
 mux3 #(32)  byp2mux(rd2E, ResultW, ALUOutM, ForwardBE, WriteDataE);
 mux2 #(32)  srcbmux(WriteDataE, ExtImmE, ALUSrcE, SrcBE);
-alu         alu(SrcAE, SrcBE, ALUControlE, ALUResultE, ALUFlagsE);
+alu         alu(SrcAE, SrcBE, ALUControlE, shamt5E, ALUResultE, ALUFlagsE); // Add shift amount input to ALU
 
 // Memory Stage
 flopr #(32) aluresreg(clk, reset, ALUResultE, ALUOutM);
@@ -313,7 +318,8 @@ always_comb
 endmodule
 
 module alu(input  logic [31:0] a, b,
-           input  logic [1:0]  ALUControl,
+           input  logic [2:0]  ALUControl, // 3 bits instead of 2
+           input  logic [4:0]  shamt5,     // Shift amount
            output logic [31:0] Result,
            output logic [3:0]  Flags);
 
@@ -325,16 +331,18 @@ assign condinvb = ALUControl[0] ? ~b : b;
 assign sum = a + condinvb + ALUControl[0];
 
 always_comb
-    casex (ALUControl[1:0])
-      2'b0?: Result = sum;
-      2'b10: Result = a & b;
-      2'b11: Result = a | b;
+    casex (ALUControl[2:0]) // All cases on 3 bits
+      3'b00?: Result = sum;
+      3'b010: Result = a & b;
+      3'b011: Result = a | b;
+      3'b100: Result = $signed(b) >>> shamt5; // Shift operation
+      default: Result = 32'bx;
 endcase
 
-assign neg		 = Result[31];
-assign zero		 = (Result == 32'b0);
-assign carry 	 = (ALUControl[1] == 1'b0) & sum[32];
-assign overflow = (ALUControl[1] == 1'b0) & ~(a[31] ^ b[31] ^ ALUControl[0]) & (a[31] ^ sum[31]);
+assign neg		  = Result[31];
+assign zero		  = (Result == 32'b0);
+assign carry 	  = (ALUControl[2:1] == 2'b00) & sum[32];
+assign overflow = (ALUControl[2:1] == 2'b00) & ~(a[31] ^ b[31] ^ ALUControl[0]) & (a[31] ^ sum[31]);
 
 assign Flags = {neg, zero, carry, overflow};
 
