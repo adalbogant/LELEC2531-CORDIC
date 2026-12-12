@@ -39,6 +39,7 @@ OLD FORMAT:
 	 0x0610 : x_out
 	 0x0614 : y_out
 	 0x0618 : z_out
+	 0x061C : cycle_counter
 	________________________________________________________ */
 
 ### Potentielles améliorations

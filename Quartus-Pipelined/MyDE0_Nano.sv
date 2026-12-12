@@ -89,7 +89,7 @@ input logic 		     [1:0]		GPIO_1_IN
 	arm arm(clk, reset, PCF, InstrF, MemWriteM, DataAdrM, WriteDataM, ReadDataM);
 	imem imem(PCF, InstrF);
 	dmem dmem(clk, cs_dmem, MemWriteM, DataAdrM, WriteDataM, ReadData_dmem);
-	cordic_top #(.NB_ITER(32)) cordic(
+	cordic_top #(.NB_ITER(24)) cordic(
 					clk, reset, cordic_start, 
 				 	cordic_x_init, cordic_y_init, cordic_z_init, 
 					cordic_mode, 
@@ -97,6 +97,21 @@ input logic 		     [1:0]		GPIO_1_IN
 					cordic_x_out, cordic_y_out, cordic_z_out,
 					cordic_done
 	);
+
+	// -------------------------------
+	// Cycle counter
+	// -------------------------------
+	logic [31:0] cycle_counter;
+	always_ff@(posedge clk, posedge reset)
+		if (reset) cycle_counter <= 32'b0;
+		else       cycle_counter <= cycle_counter + 1;
+	
+	// Freeze the end cycle immediately after the computation is finished
+	logic [31:0] cordic_cycle_out;
+	always_ff @(posedge clk, posedge reset) begin
+		if (reset)            cordic_cycle_out <= 32'b0;
+		else if (cordic_done) cordic_cycle_out <= cycle_counter;
+	end
 	
 	// Chip Select logic
 	
@@ -114,6 +129,7 @@ input logic 		     [1:0]		GPIO_1_IN
 	 0x0610 : x_out
 	 0x0614 : y_out
 	 0x0618 : z_out
+	 0x061C : cycle_counter
 	________________________________________________________ */
 
 
@@ -138,6 +154,7 @@ input logic 		     [1:0]		GPIO_1_IN
 				8'h10: ReadDataM = cordic_x_out;
 				8'h14: ReadDataM = cordic_y_out;
 				8'h18: ReadDataM = cordic_z_out;
+				8'h1C: ReadDataM = cordic_cycle_out;
 				default: ReadDataM = 32'b0;
 			endcase
 		end

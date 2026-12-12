@@ -53,13 +53,16 @@ wait_cordic:
 	LDR R7, [R0, #0x610] @ x_out
 	LDR R8, [R0, #0x614] @ y_out
 	LDR R9, [R0, #0x618] @ z_out
+	LDR R10, [R0, #0x61C] @ cycle_counter
 	
 	@ Write CORDIC results to SPI
 	STR R7, [R0, #0x410] @ x_out
 	STR R8, [R0, #0x414] @ y_out
 	STR R9, [R0, #0x418] @ z_out
+	STR R10, [R0, #0x41C] @ cycle_counter
 
 	@ Next
-	B main
+end:
+	B end
 
 .end

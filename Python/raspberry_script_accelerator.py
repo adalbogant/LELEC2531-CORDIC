@@ -91,6 +91,10 @@ class Run():
 
         return byte_value
 
+    def bytes_to_int(self, spi_bytes):
+        return (spi_bytes[1] << 24) | (spi_bytes[2] << 16) | (spi_bytes[3] << 8) | spi_bytes[4]
+
+
     def convert_to_radian(self, angle):
         return angle * PI / 180
 
@@ -103,14 +107,16 @@ class Run():
         # Coord_syst is either 0x01 (circular), 0x00 (linear), 
         return [0x80, coord_syst, mode, 0x00, 0x00]
 
-    def get_x_y_z_out_bytes(self):
+    def get_x_y_z_cycle_counter_out_bytes(self):
         # Get x_out
         x_bytes = self.config.read_spi(0x04)
         # Get y_out
         y_bytes = self.config.read_spi(0x05)
         # Get z_out
         z_bytes = self.config.read_spi(0x06)
-        return x_bytes, y_bytes, z_bytes
+        # Get cycle_counter
+        cycle_counter_bytes = self.config.read_spi(0x07)
+        return x_bytes, y_bytes, z_bytes, cycle_counter_bytes
 
     def product(self, first, second):
         """
@@ -120,10 +126,12 @@ class Run():
         :param float first:  first factor of the product
         :param float second: second factor of the product
         :returns:
-            - product_out   (list)  : the four bytes representing the computed product in fixed-point (first bit is the sign, second in the whole part and 30 last are the decimal part)
-            - product       (float) : float value of the computed product
-            - z_bytes       (list)  : the four bytes representing the final value of z in fixed-point
-            - z             (float) : float value of z (should be as close to zero as possible)
+            - product_out           (list)  : the four bytes representing the computed product in fixed-point (first bit is the sign, second in the whole part and 30 last are the decimal part)
+            - product               (float) : float value of the computed product
+            - z_bytes               (list)  : the four bytes representing the final value of z in fixed-point
+            - z                     (float) : float value of z (should be as close to zero as possible)
+            - cycle_counter_bytes   (list)  : the four bytes representing the cycle during which the computation was "given" to the SPI communication
+            - cycle_counter         (float) : float value of cycle_counter_bytes
         """
         # ---- Reset FPGA ----
         self.config.reset_FPGA()
@@ -139,8 +147,8 @@ class Run():
         # ---- Reset FPGA ----
         self.config.reset_FPGA()
         # ---- Reading ----
-        _, product_out, z_out = self.get_x_y_z_out_bytes()
-        return product_out[1:], self.fixed_point_to_float(product_out), z_out, self.fixed_point_to_float(z_out)
+        _, product_out, z_out, cycle_counter = self.get_x_y_z_cycle_counter_out_bytes()
+        return product_out[1:], self.fixed_point_to_float(product_out), z_out, self.fixed_point_to_float(z_out), cycle_counter, self.bytes_to_int(cycle_counter)
 
     def cosine_and_sine(self, angle):
         """
@@ -149,12 +157,14 @@ class Run():
 
         :param float angle: Angle (in degrees) for which (co)sine should be computed
         :returns:
-            - cos_bytes (list)  : the four bytes representing the computed cosine in fixed-point (first bit is the sign, second in the whole part and 30 last are the decimal part)
-            - cos       (float) : float value of the computed cosine
-            - sin_bytes (list)  : the four bytes representing the computed sine in fixed-point
-            - sin       (float) : float value of the computed sine
-            - z_bytes   (list)  : the four bytes representing the final value of z in fixed-point
-            - z         (float) : float value of z (should be as close to zero as possible)
+            - cos_bytes             (list)  : the four bytes representing the computed cosine in fixed-point (first bit is the sign, second in the whole part and 30 last are the decimal part)
+            - cos                   (float) : float value of the computed cosine
+            - sin_bytes             (list)  : the four bytes representing the computed sine in fixed-point
+            - sin                   (float) : float value of the computed sine
+            - z_bytes               (list)  : the four bytes representing the final value of z in fixed-point
+            - z                     (float) : float value of z (should be as close to zero as possible)
+            - cycle_counter_bytes   (list)  : the four bytes representing the cycle during which the computation was "given" to the SPI communication
+            - cycle_counter         (float) : float value of cycle_counter_bytes
         """
         # Angle in degree
         angle = self.convert_to_radian(angle)
@@ -179,8 +189,8 @@ class Run():
 
         # ---- Reading ----
         # Get x_out, y_out, z_out
-        cos_bytes, sin_bytes, z_bytes = self.get_x_y_z_out_bytes()
-        return cos_bytes[1:], self.fixed_point_to_float(cos_bytes), sin_bytes[1:], self.fixed_point_to_float(sin_bytes), z_bytes[1:], self.fixed_point_to_float(z_bytes)
+        cos_bytes, sin_bytes, z_bytes, cycle_counter_bytes = self.get_x_y_z_cycle_counter_out_bytes()
+        return cos_bytes[1:], self.fixed_point_to_float(cos_bytes), sin_bytes[1:], self.fixed_point_to_float(sin_bytes), z_bytes[1:], self.fixed_point_to_float(z_bytes), cycle_counter_bytes, self.bytes_to_int(cycle_counter_bytes)
 
     def cosh_and_sinh(self, number):
         """
@@ -189,12 +199,14 @@ class Run():
 
         :param float number: Number for which (co)sine should be computed
         :returns:
-            - cosh_bytes (list)  : the four bytes representing the computed hyperbolic cosine in fixed-point (first bit is the sign, second in the whole part and 30 last are the decimal part)
-            - cosh       (float) : float value of the computed hyperbolic cosine
-            - sinh_bytes (list)  : the four bytes representing the computed hyperbolic sine in fixed-point
-            - sinh       (float) : float value of the computed hyperbolic sine
-            - z_bytes   (list)  : the four bytes representing the final value of z in fixed-point
-            - z         (float) : float value of z (should be as close to zero as possible)
+            - cosh_bytes            (list)  : the four bytes representing the computed hyperbolic cosine in fixed-point (first bit is the sign, second in the whole part and 30 last are the decimal part)
+            - cosh                  (float) : float value of the computed hyperbolic cosine
+            - sinh_bytes            (list)  : the four bytes representing the computed hyperbolic sine in fixed-point
+            - sinh                  (float) : float value of the computed hyperbolic sine
+            - z_bytes               (list)  : the four bytes representing the final value of z in fixed-point
+            - z                     (float) : float value of z (should be as close to zero as possible)
+            - cycle_counter_bytes   (list)  : the four bytes representing the cycle during which the computation was "given" to the SPI communication
+            - cycle_counter         (float) : float value of cycle_counter_bytes
         """
         # ---- Reset FPGA ----
         self.config.reset_FPGA()
@@ -210,8 +222,8 @@ class Run():
         # ---- Reset FPGA ----
         self.config.reset_FPGA()
         # ---- Reading -----
-        cosh_bytes, sinh_bytes, z_bytes = self.get_x_y_z_out_bytes()
-        return cosh_bytes[1:], self.fixed_point_to_float(cosh_bytes), sinh_bytes[1:], self.fixed_point_to_float(sinh_bytes), z_bytes[1:], self.fixed_point_to_float(z_bytes)
+        cosh_bytes, sinh_bytes, z_bytes, cycle_counter_bytes = self.get_x_y_z_cycle_counter_out_bytes()
+        return cosh_bytes[1:], self.fixed_point_to_float(cosh_bytes), sinh_bytes[1:], self.fixed_point_to_float(sinh_bytes), z_bytes[1:], self.fixed_point_to_float(z_bytes), cycle_counter_bytes, self.bytes_to_int(cycle_counter_bytes)
 
     def division(self, num, denum):
         """
@@ -221,10 +233,12 @@ class Run():
         :param float num:  numerator
         :param float denum: denominator
         :returns:
-            - division_out  (list)  : the four bytes representing the computed division in fixed-point (first bit is the sign, second in the whole part and 30 last are the decimal part)
-            - division      (float) : float value of the computed division
-            - y_bytes       (list)  : the four bytes representing the final value of y in fixed-point
-            - y             (float) : float value of y (should be as close to zero as possible)
+            - division_out          (list)  : the four bytes representing the computed division in fixed-point (first bit is the sign, second in the whole part and 30 last are the decimal part)
+            - division              (float) : float value of the computed division
+            - y_bytes               (list)  : the four bytes representing the final value of y in fixed-point
+            - y                     (float) : float value of y (should be as close to zero as possible)
+            - cycle_counter_bytes   (list)  : the four bytes representing the cycle during which the computation was "given" to the SPI communication
+            - cycle_counter         (float) : float value of cycle_counter_bytes
         """
         # ---- Reset FPGA ----
         self.config.reset_FPGA()
@@ -240,8 +254,8 @@ class Run():
         # ---- Reset FPGA ----
         self.config.reset_FPGA()
         # ---- Reading ----
-        _, y_out, division_out = self.get_x_y_z_out_bytes()
-        return division_out[1:], self.fixed_point_to_float(division_out), y_out, self.fixed_point_to_float(y_out)
+        _, y_out, division_out, cycle_counter_bytes = self.get_x_y_z_cycle_counter_out_bytes()
+        return division_out[1:], self.fixed_point_to_float(division_out), y_out, self.fixed_point_to_float(y_out), cycle_counter_bytes, self.bytes_to_int(cycle_counter_bytes)
 
     def arctangent(self, num, denum):
         """
@@ -251,10 +265,12 @@ class Run():
         :param float num:  numerator
         :param float denum: denominator
         :returns:
-            - arctan_out    (list)  : the four bytes representing the computed arctangent in fixed-point, in radians (first bit is the sign, second in the whole part and 30 last are the decimal part)
-            - arctan        (float) : float value of the computed arctangent (in degrees)
-            - y_bytes       (list)  : the four bytes representing the final value of y in fixed-point
-            - y             (float) : float value of y (should be as close to zero as possible)
+            - arctan_out            (list)  : the four bytes representing the computed arctangent in fixed-point, in radians (first bit is the sign, second in the whole part and 30 last are the decimal part)
+            - arctan                (float) : float value of the computed arctangent (in degrees)
+            - y_bytes               (list)  : the four bytes representing the final value of y in fixed-point
+            - y                     (float) : float value of y (should be as close to zero as possible)
+            - cycle_counter_bytes   (list)  : the four bytes representing the cycle during which the computation was "given" to the SPI communication
+            - cycle_counter         (float) : float value of cycle_counter_bytes
         """
         # ---- Reset FPGA ----
         self.config.reset_FPGA()
@@ -270,9 +286,9 @@ class Run():
         # ---- Reset FPGA ----
         self.config.reset_FPGA()
         # ---- Reading ----
-        _, y_out, arctan_out = self.get_x_y_z_out_bytes()
+        _, y_out, arctan_out, cycle_counter_bytes = self.get_x_y_z_cycle_counter_out_bytes()
         degree_arctan = self.convert_from_radian(self.fixed_point_to_float(arctan_out))
-        return arctan_out[1:], degree_arctan, y_out, self.fixed_point_to_float(y_out)
+        return arctan_out[1:], degree_arctan, y_out, self.fixed_point_to_float(y_out), cycle_counter_bytes, self.bytes_to_int(cycle_counter_bytes)
     
     def arctanh_and_sqrt_diff(self, num, denum):
         """
@@ -282,12 +298,14 @@ class Run():
         :param float num:   numerator
         :param float denum: denominator
         :returns:
-            - arctanh_out   (list)  : the four bytes representing the computed arctangent in fixed-point (first bit is the sign, second in the whole part and 30 last are the decimal part)
-            - arctanh       (float) : float value of the computed division
-            - sqrt_out      (list)  : the four bytes representing the computed sqrt in fixed-point
-            - sqrt_         (float) : float value of the computed square root
-            - y_bytes       (list)  : the four bytes representing the final value of y in fixed-point
-            - y             (float) : float value of y (should be as close to zero as possible)
+            - arctanh_out           (list)  : the four bytes representing the computed arctangent in fixed-point (first bit is the sign, second in the whole part and 30 last are the decimal part)
+            - arctanh               (float) : float value of the computed division
+            - sqrt_out              (list)  : the four bytes representing the computed sqrt in fixed-point
+            - sqrt_                 (float) : float value of the computed square root
+            - y_bytes               (list)  : the four bytes representing the final value of y in fixed-point
+            - y                     (float) : float value of y (should be as close to zero as possible)
+            - cycle_counter_bytes   (list)  : the four bytes representing the cycle during which the computation was "given" to the SPI communication
+            - cycle_counter         (float) : float value of cycle_counter_bytes
         """
         # ---- Reset FPGA ----
         self.config.reset_FPGA()
@@ -303,8 +321,8 @@ class Run():
         # ---- Reset FPGA ----
         self.config.reset_FPGA()
         # ---- Reading ----
-        sqrt_out, y_out, arctanh_out = self.get_x_y_z_out_bytes()
-        return arctanh_out[1:], self.fixed_point_to_float(arctanh_out), sqrt_out[1:], self.fixed_point_to_float(sqrt_out), y_out, self.fixed_point_to_float(y_out)
+        sqrt_out, y_out, arctanh_out, cycle_counter_bytes = self.get_x_y_z_cycle_counter_out_bytes()
+        return arctanh_out[1:], self.fixed_point_to_float(arctanh_out), sqrt_out[1:], self.fixed_point_to_float(sqrt_out), y_out, self.fixed_point_to_float(y_out), cycle_counter_bytes, self.bytes_to_int(cycle_counter_bytes)
 
 
 def main():
@@ -325,8 +343,9 @@ def main():
     expected_sin = [0.5, 0.5, -0.5, 0]
 
     for i, angle in enumerate(angles):
-        cos_byte, cos, sin_byte, sin, z_byte, z = run_pgm.cosine_and_sine(angle)
+        cos_byte, cos, sin_byte, sin, z_byte, z, cycle_bytes, cycle = run_pgm.cosine_and_sine(angle)
         print(f"----- Cosine and sine of {angle}° -----")
+        print(f"RESULT CYCLE : {cycle}")
         if (abs(cos - expected_cos[i]) >= run_pgm.TOL):
             print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
         print(f"cos({angle}°) = {cos:.6f} (expected : {expected_cos[i]})")
@@ -343,8 +362,9 @@ def main():
     expected_arctan = [45, 63.434948, -45, -88.854237] # TODO
 
     for i, arg in enumerate(args):
-        arctan_byte, arctan, y_byte, y = run_pgm.arctangent(arg, 1)
+        arctan_byte, arctan, y_byte, y, cycle_bytes, cycle = run_pgm.arctangent(arg, 1)
         print(f"----- Arctangent of {angle}/1 -----")
+        print(f"RESULT CYCLE : {cycle}")
         if (abs(arctan - expected_arctan[i]) >= run_pgm.TOL):
             print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
         print(f"arctan({arg}) = {arctan:.6f} (expected : {expected_arctan[i]})")
@@ -361,8 +381,9 @@ def main():
     expected_product = [0.25, 0, -0.5, 0.42, 6]
 
     for i, (first, second) in enumerate(zip(factors_1, factors_2)):
-        product_byte, product, z_byte, z = run_pgm.product(first, second)
+        product_byte, product, z_byte, z, cycle_bytes, cycle = run_pgm.product(first, second)
         print(f"----- Product of {first} by {second} -----")
+        print(f"RESULT CYCLE : {cycle}")
         if (abs(product - expected_product[i]) >= run_pgm.TOL):
             print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
         print(f"{first} * {second} = {product:.6f} (expected : {expected_product[i]})")
@@ -379,8 +400,9 @@ def main():
     expected_quotient = [0.333333, 2, -0.3, 10000, 10000, 1.0]     # 10000 indicates value where the algorithm is bound to fail (the real obtained value will be 2, it is just to make it obvious)
 
     for i, (num, denum) in enumerate(zip(nums, denums)):
-        quotient_byte, quotient, y_byte, y = run_pgm.division(num, denum)
+        quotient_byte, quotient, y_byte, y, cycle_bytes, cycle = run_pgm.division(num, denum)
         print(f"----- Division of {num} by {denum} -----")
+        print(f"RESULT CYCLE : {cycle}")
         if (abs(quotient - expected_quotient[i]) >= run_pgm.TOL):
             print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
         print(f"{num} / {denum} = {quotient:.6f} (expected : {expected_quotient[i]})")
@@ -394,8 +416,9 @@ def main():
     expected_sinh = [0, 0.521095, -0.521095]
 
     for i, arg in enumerate(args):
-        cosh_byte, cosh, sinh_byte, sinh, z_byte, z = run_pgm.cosh_and_sinh(arg)
+        cosh_byte, cosh, sinh_byte, sinh, z_byte, z, cycle_bytes, cycle = run_pgm.cosh_and_sinh(arg)
         print(f"----- Cosh and sinh of {angle}° -----")
+        print(f"RESULT CYCLE : {cycle}")
         if (abs(cosh - expected_cosh[i]) >= 10**(-2)):
             print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
         print(f"cosh({arg}) = {cosh:.6f} (expected : {expected_cosh[i]})")
@@ -415,8 +438,9 @@ def main():
     expected_sqrt = [0.376523, 0.414890, 0.663825, 0.592583, 2.489345, 100000]  # TODO : what happens if num > denum (sqrt(x < 0))
 
     for i, (num, denum) in enumerate(zip(nums, denums)):
-        arctanh_byte, arctanh, sqrt_byte, sqrt, y_byte, y = run_pgm.arctanh_and_sqrt_diff(num, denum)
+        arctanh_byte, arctanh, sqrt_byte, sqrt, y_byte, y, cycle_bytes, cycle = run_pgm.arctanh_and_sqrt_diff(num, denum)
         print(f"----- Arctanh of {num} over {denum} -----")
+        print(f"RESULT CYCLE : {cycle}")
         if (abs(arctanh - expected_arctanh[i]) >= run_pgm.TOL_HYPERBOLIC):
             print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
         print(f"arctanh({num} / {denum}) = {arctanh:.6f} (expected : {expected_arctanh[i]})")
