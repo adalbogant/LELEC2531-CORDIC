@@ -52,6 +52,7 @@ OLD FORMAT:
 - Récupérer le cycle de sortie pour la version itérative
 - Ajouter les autres opérations dans les batches pour la version pipelined (dans le script python)
 - Faire la version CPU
+- Brancher la version originale sur le FPGA
 - Moyen de le faire en non-volatile ?
 - DONE : Preprocessing Unit (Maëlle)
 	- Réduction de quadrant
