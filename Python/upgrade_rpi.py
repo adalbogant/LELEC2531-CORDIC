@@ -370,7 +370,7 @@ def main():
 
     for i, arg in enumerate(args):
         arctan_byte, arctan, y_byte, y, cycle_bytes, cycle = run_pgm.arctangent(arg, 1)
-        print(f"----- Arctangent of {angle}/1 -----")
+        print(f"----- Arctangent of {arg}/1 -----")
         print(f"RESULT CYCLE : {cycle}")
         if (abs(arctan - expected_arctan[i]) >= run_pgm.TOL):
             print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
