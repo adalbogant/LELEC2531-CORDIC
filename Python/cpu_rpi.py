@@ -41,6 +41,13 @@ class Configuration():
         # bytes_w[1:5] : 32-bit data to write (MSB first)
         first_byte = 0x80 | bytes_w[0]
         ToSPI = [first_byte] + bytes_w[1:5]
+        raw = (
+            bytes_w[1] << 24 |
+            bytes_w[2] << 16 |
+            bytes_w[3] << 8 |
+            bytes_w[4] 
+        )
+        print(f"(without address) Sent to FPGA via SPI : {raw:32b}")
         FromSPI = self.MySPI_FPGA.xfer2(ToSPI)
         sleep(sleep_duration)
         return FromSPI
