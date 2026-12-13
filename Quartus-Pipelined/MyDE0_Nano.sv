@@ -88,7 +88,15 @@ input logic 		     [1:0]		GPIO_1_IN
 	logic signed [31:0] result_x, result_y, result_z, result_cycle_counter;
 	
 	assign clk   = CLOCK_50;
-	assign reset = GPIO_0_PI[1];
+	// Some reset are synchronous, some are not ; thus the result is something "out of sync" with the raspberry
+	// That should fix the problem by "synchronising the outside source of reset"
+	logic reset_meta, reset_sync;
+	always_ff @(posedge clk) begin
+		reset_meta <= GPIO_0_PI[1];
+		reset_sync <= reset_meta;
+	end
+	assign reset = reset_sync;
+	// assign rest = GPIO_0_PI[1];
   
 	// Instantiate processor and memories
 	arm arm(clk, reset, PCF, InstrF, MemWriteM, DataAdrM, WriteDataM, ReadDataM);
