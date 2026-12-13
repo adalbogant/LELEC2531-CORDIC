@@ -103,14 +103,6 @@ class Run():
         # Coord_syst is either 0x01 (circular), 0x00 (linear), 
         return [0x80 + addr_offset, coord_syst, mode, 0x00, 0x00]
 
-    def get_x_y_z_out_bytes(self):
-        # Get x_out
-        x_bytes = self.config.read_spi(0x04)
-        # Get y_out
-        y_bytes = self.config.read_spi(0x05)
-        # Get z_out
-        z_bytes = self.config.read_spi(0x06)
-        return x_bytes, y_bytes, z_bytes
 
     def make_operation(self, op_num, mode, coord_syst, x, y, z):
         # Create a list of 4 packets (for config, x_in, y_in, z_in)
@@ -121,6 +113,25 @@ class Run():
             [0x82 + op_num * 4] + self.float_to_fixed_point(y),
             [0x83 + op_num * 4] + self.float_to_fixed_point(z)
         ]
+
+    def make_operation_product(self, op_num, first, second):
+            return self.make_operation(op_num, self.ROTATION, self.LINEAR, first, 0, second)
+
+    def make_operation_cos_sin(self, op_num, angle):
+        angle_rad = self.convert_to_radian(angle)
+        return self.make_operation(op_num, self.ROTATION, self.CIRCULAR, self.K_CIRCULAR, 0, angle_rad)
+
+    def make_operation_cosh_sinh(self, op_num, number):
+        return self.make_operation(op_num, self.ROTATION, self.HYPERBOLIC, 0, 0, number)
+
+    def make_operation_division(self, op_num, num, denum):
+        return self.make_operation(op_num, self.VECTORING, self.LINEAR, denum, num, 0)
+
+    def make_operation_arctangent(self, op_num, num, denum):
+        return self.make_operation(op_num, self.VECTORING, self.CIRCULAR, denum, num, 0)
+
+    def make_operation_arctanh_and_sqrt(self, op_num, num, denum):
+        return self.make_operation(op_num, self.VECTORING, self.HYPERBOLIC, denum, num, 0)
 
     def run_batch(self, operations):
         # Write the four operations contained in operations to the SPI
@@ -133,7 +144,7 @@ class Run():
 
         type_result = ["x", "y", "z", "cycle_counter"]
         result_batch = {name : [0]*len(operations) for name in type_result}
-
+        # Get the results
         for op in range(len(operations)):
             for i, name_result in enumerate(type_result):
                 raw = self.config.read_spi(4 * op + i)
@@ -147,208 +158,31 @@ class Run():
                     )
                 else:
                     result_batch[name_result][op] = self.fixed_point_to_float(raw)
-                # result_batch[name_result][op] = self.fixed_point_to_float(self.config.read_spi(0x0 + 4 * op + i))
 
         return result_batch
 
-    def make_operation_cos_sin(self, op_num, angle):
-        angle_rad = self.convert_to_radian(angle)
-        return self.make_operation(op_num, self.ROTATION, self.CIRCULAR, self.K_CIRCULAR, 0, angle_rad)
 
+def run_all_in_batches(run_pgm: Run, op_builders, batch_size=4):
+    """
+    Run a list of op_builder, which are callables that only depends on the op_num.
+    Run them in batches with batch_size (4 according to the assembly program).
+    The last batch, when it does not reach size 4, is filled with (0 * 0)
+    """
+    all_results = {"x": [], "y": [], "z": [], "cycle_counter": []}
 
-    def product(self, first, second):
-        """
-        Return the product first*second and final value of z at the end of the CORDIC iteration (we should be as close to zero as possible), 
-        as raw bytes then as value (raw_byte_product, product, raw_byte_z, z)
+    for start in range(0, len(op_builders), batch_size):
+        chunk = op_builders[start:start + batch_size]
+        batch_ops = [builder(op_num) for op_num, builder in enumerate(chunk)]
 
-        :param float first:  first factor of the product
-        :param float second: second factor of the product
-        :returns:
-            - product_out   (list)  : the four bytes representing the computed product in fixed-point (first bit is the sign, second in the whole part and 30 last are the decimal part)
-            - product       (float) : float value of the computed product
-            - z_bytes       (list)  : the four bytes representing the final value of z in fixed-point
-            - z             (float) : float value of z (should be as close to zero as possible)
-        """
-        # ---- Reset FPGA ----
-        self.config.reset_FPGA()
-        # ---- Writing ----
-        coord_mode_packet = self.packet_coord_syst_mode(self.LINEAR, self.ROTATION)
-        self.config.write_spi(coord_mode_packet, 0.1)   # Coordinate system and mode
-        x_in = [0x81] + self.float_to_fixed_point(first)
-        self.config.write_spi(x_in, 0.1)    # x_in
-        # y_in = [0x82] + self.float_to_fixed_point(0)      # WARNING! : deprecated with preprocessing module
-        # self.config.write_spi(y_in, 0.1)                  # WARNING! : idem
-        z_in = [0x83] + self.float_to_fixed_point(second)
-        self.config.write_spi(z_in, 0.1)
-        # ---- Reset FPGA ----
-        self.config.reset_FPGA()
-        # ---- Reading ----
-        _, product_out, z_out = self.get_x_y_z_out_bytes()
-        return product_out[1:], self.fixed_point_to_float(product_out), z_out, self.fixed_point_to_float(z_out)
+        for pad_idx in range(len(chunk), batch_size):
+            batch_ops.append(run_pgm.make_operation_product(pad_idx, 0, 0))
 
-    def cosine_and_sine(self, angle):
-        """
-        Return the cosine(angle), sine(angle) and final value of z at the end of the CORDIC iteration (we should be as close to zero as possible), 
-        as raw bytes then as value (raw_byte_cosine, cosine, raw_byte_sine, sine, raw_byte_z, z)
+        batch_res = run_pgm.run_batch(batch_ops)
 
-        :param float angle: Angle (in degrees) for which (co)sine should be computed
-        :returns:
-            - cos_bytes (list)  : the four bytes representing the computed cosine in fixed-point (first bit is the sign, second in the whole part and 30 last are the decimal part)
-            - cos       (float) : float value of the computed cosine
-            - sin_bytes (list)  : the four bytes representing the computed sine in fixed-point
-            - sin       (float) : float value of the computed sine
-            - z_bytes   (list)  : the four bytes representing the final value of z in fixed-point
-            - z         (float) : float value of z (should be as close to zero as possible)
-        """
-        # Angle in degree
-        angle = self.convert_to_radian(angle)
-        # ---- Reset FPGA ----
-        self.config.reset_FPGA()
-        # ---- Writing ----
-        first_packet = self.packet_coord_syst_mode(self.CIRCULAR, self.ROTATION)
-        # Coordinate system and mode
-        self.config.write_spi(first_packet, 0.1)
-        # x_in (K_CIRCULAR) # WARNING! : deprecated with preprocessing module
-        # ToSPI = [0x81] + self.float_to_fixed_point(self.K_CIRCULAR)
-        # self.config.write_spi(ToSPI, 0.1)
-        # # y_in (0) # WARNING! : deprecated with preprocessing module
-        # ToSPI = [0x82] + self.float_to_fixed_point(0)
-        # self.config.write_spi(ToSPI, 0.1)
-        # z_in (angle)
-        ToSPI = [0x83] + self.float_to_fixed_point(angle)
-        self.config.write_spi(ToSPI, 0.1)
+        for key in all_results:
+            all_results[key].extend(batch_res[key][:len(chunk)])
 
-        # ---- Reset FPGA ----
-        self.config.reset_FPGA()
-
-        # ---- Reading ----
-        # Get x_out, y_out, z_out
-        cos_bytes, sin_bytes, z_bytes = self.get_x_y_z_out_bytes()
-        return cos_bytes[1:], self.fixed_point_to_float(cos_bytes), sin_bytes[1:], self.fixed_point_to_float(sin_bytes), z_bytes[1:], self.fixed_point_to_float(z_bytes)
-
-    def cosh_and_sinh(self, number):
-        """
-        Return the hyperbolic cosine(number), hyperbolic sine(number) and final value of z at the end of the CORDIC iteration (we should be as close to zero as possible), 
-        as raw bytes then as value (raw_byte_cosh, cosh, raw_byte_sinh, sinh, raw_byte_z, z)
-
-        :param float number: Number for which (co)sine should be computed
-        :returns:
-            - cosh_bytes (list)  : the four bytes representing the computed hyperbolic cosine in fixed-point (first bit is the sign, second in the whole part and 30 last are the decimal part)
-            - cosh       (float) : float value of the computed hyperbolic cosine
-            - sinh_bytes (list)  : the four bytes representing the computed hyperbolic sine in fixed-point
-            - sinh       (float) : float value of the computed hyperbolic sine
-            - z_bytes   (list)  : the four bytes representing the final value of z in fixed-point
-            - z         (float) : float value of z (should be as close to zero as possible)
-        """
-        # ---- Reset FPGA ----
-        self.config.reset_FPGA()
-        # ---- Writing ----
-        coord_mode_packet = self.packet_coord_syst_mode(self.HYPERBOLIC, self.ROTATION)
-        self.config.write_spi(coord_mode_packet, 0.1)
-        # x_in = [0x81] + self.float_to_fixed_point(self.K_HYPERBOLIC)    # WARNING! : deprecated with preprocessing module
-        # self.config.write_spi(x_in, 0.1)                        # WARNING! : deprecated with preprocessing module
-        # y_in = [0x82] + self.float_to_fixed_point(0)                    # WARNING! : deprecated with preprocessing module
-        # self.config.write_spi(y_in, 0.1)                        # WARNING! : deprecated with preprocessing module
-        z_in = [0x83] + self.float_to_fixed_point(number)
-        self.config.write_spi(z_in, 0.1)
-        # ---- Reset FPGA ----
-        self.config.reset_FPGA()
-        # ---- Reading -----
-        cosh_bytes, sinh_bytes, z_bytes = self.get_x_y_z_out_bytes()
-        return cosh_bytes[1:], self.fixed_point_to_float(cosh_bytes), sinh_bytes[1:], self.fixed_point_to_float(sinh_bytes), z_bytes[1:], self.fixed_point_to_float(z_bytes)
-
-    def division(self, num, denum):
-        """
-        Return the division num/denum and final value of y at the end of the CORDIC iteration (we should be as close to zero as possible), 
-        as raw bytes then as value (raw_byte_division, division, raw_byte_y, y)
-
-        :param float num:  numerator
-        :param float denum: denominator
-        :returns:
-            - division_out  (list)  : the four bytes representing the computed division in fixed-point (first bit is the sign, second in the whole part and 30 last are the decimal part)
-            - division      (float) : float value of the computed division
-            - y_bytes       (list)  : the four bytes representing the final value of y in fixed-point
-            - y             (float) : float value of y (should be as close to zero as possible)
-        """
-        # ---- Reset FPGA ----
-        self.config.reset_FPGA()
-        # ---- Writing ----
-        coord_mode_packet = self.packet_coord_syst_mode(self.LINEAR, self.VECTORING)
-        self.config.write_spi(coord_mode_packet, 0.1)   # Coordinate system and mode
-        x_in = [0x81] + self.float_to_fixed_point(denum)
-        self.config.write_spi(x_in, 0.1)    # x_in
-        y_in = [0x82] + self.float_to_fixed_point(num)
-        self.config.write_spi(y_in, 0.1)    # y_in
-        # z_in = [0x83] + self.float_to_fixed_point(0)    # WARNING! : deprecated with preprocessing module
-        # self.config.write_spi(z_in, 0.1)        # WARNING! : deprecated with preprocessing module
-        # ---- Reset FPGA ----
-        self.config.reset_FPGA()
-        # ---- Reading ----
-        _, y_out, division_out = self.get_x_y_z_out_bytes()
-        return division_out[1:], self.fixed_point_to_float(division_out), y_out, self.fixed_point_to_float(y_out)
-
-    def arctangent(self, num, denum):
-        """
-        Return the arctan(num/denum) and final value of y at the end of the CORDIC iteration (we should be as close to zero as possible), 
-        as raw bytes then as value (raw_byte_arctan, arctan, raw_byte_y, y)
-
-        :param float num:  numerator
-        :param float denum: denominator
-        :returns:
-            - arctan_out    (list)  : the four bytes representing the computed arctangent in fixed-point, in radians (first bit is the sign, second in the whole part and 30 last are the decimal part)
-            - arctan        (float) : float value of the computed arctangent (in degrees)
-            - y_bytes       (list)  : the four bytes representing the final value of y in fixed-point
-            - y             (float) : float value of y (should be as close to zero as possible)
-        """
-        # ---- Reset FPGA ----
-        self.config.reset_FPGA()
-        # ---- Writing ----
-        coord_mode_packet = self.packet_coord_syst_mode(self.CIRCULAR, self.VECTORING)
-        self.config.write_spi(coord_mode_packet, 0.1)   # Coordinate system and mode
-        x_in = [0x81] + self.float_to_fixed_point(denum)
-        self.config.write_spi(x_in, 0.1)    # x_in
-        y_in = [0x82] + self.float_to_fixed_point(num)
-        self.config.write_spi(y_in, 0.1)    # y_in
-        # z_in = [0x83] + self.float_to_fixed_point(0)    # WARNING! : deprecated with preprocessing module
-        # self.config.write_spi(z_in, 0.1)        # WARNING! : deprecated with preprocessing module
-        # ---- Reset FPGA ----
-        self.config.reset_FPGA()
-        # ---- Reading ----
-        _, y_out, arctan_out = self.get_x_y_z_out_bytes()
-        degree_arctan = self.convert_from_radian(self.fixed_point_to_float(arctan_out))
-        return arctan_out[1:], degree_arctan, y_out, self.fixed_point_to_float(y_out)
-    
-    def arctanh_and_sqrt_diff(self, num, denum):
-        """
-        Return the arctanh(num/denum), sqrt(denum²-num²)/K_HYPERBOLIC and final value of y at the end of the CORDIC iteration (we should be as close to zero as possible), 
-        as raw bytes then as value (raw_byte_arctanh, arctanh, raw_byte_sqrt, sqrt, raw_byte_y, y)
-
-        :param float num:   numerator
-        :param float denum: denominator
-        :returns:
-            - arctanh_out   (list)  : the four bytes representing the computed arctangent in fixed-point (first bit is the sign, second in the whole part and 30 last are the decimal part)
-            - arctanh       (float) : float value of the computed division
-            - sqrt_out      (list)  : the four bytes representing the computed sqrt in fixed-point
-            - sqrt_         (float) : float value of the computed square root
-            - y_bytes       (list)  : the four bytes representing the final value of y in fixed-point
-            - y             (float) : float value of y (should be as close to zero as possible)
-        """
-        # ---- Reset FPGA ----
-        self.config.reset_FPGA()
-        # ---- Writing ----
-        coord_mode_packet = self.packet_coord_syst_mode(self.HYPERBOLIC, self.VECTORING)
-        self.config.write_spi(coord_mode_packet, 0.1)   # Coordinate system and mode
-        x_in = [0x81] + self.float_to_fixed_point(denum)
-        self.config.write_spi(x_in, 0.1)    # x_in
-        y_in = [0x82] + self.float_to_fixed_point(num)
-        self.config.write_spi(y_in, 0.1)    # y_in
-        # z_in = [0x83] + self.float_to_fixed_point(0)    # WARNING! : deprecated with preprocessing module
-        # self.config.write_spi(z_in, 0.1)        # WARNING! : deprecated with preprocessing module
-        # ---- Reset FPGA ----
-        self.config.reset_FPGA()
-        # ---- Reading ----
-        sqrt_out, y_out, arctanh_out = self.get_x_y_z_out_bytes()
-        return arctanh_out[1:], self.fixed_point_to_float(arctanh_out), sqrt_out[1:], self.fixed_point_to_float(sqrt_out), y_out, self.fixed_point_to_float(y_out)
+    return all_results
 
 
 def main():
@@ -357,144 +191,147 @@ def main():
     config.setup()
     run_pgm = Run(config)
 
-    # ---- Run configurations ----
-    angles = [30, 150, -150, 0]
-    expected_cos = [0.866025, -0.866025, -0.866025, 1]
-    expected_sin = [0.5, 0.5, -0.5, 0]
-    cos_operations = []
-    for i, angle in enumerate(angles):
-        cos_operations.append(run_pgm.make_operation_cos_sin(i, angle))
-
-    result_cos_sin = run_pgm.run_batch(cos_operations)
-
-    for op_num in range(len(cos_operations)):
-        print(f"----- Cosine and sine of {angles[op_num]}° -----")
-        print(f"Result cycle : {result_cos_sin['cycle_counter'][op_num]}")
-        if (abs(result_cos_sin['x'][op_num] - expected_cos[op_num]) >= run_pgm.TOL):
-            print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
-        print(f"cos({angles[op_num]}°) = {result_cos_sin['x'][op_num]:.6f} (expected : {expected_cos[op_num]})")
-        if (abs(result_cos_sin['y'][op_num] - expected_sin[op_num]) >= run_pgm.TOL):
-            print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
-        print(f"sin({angles[op_num]}°) = {result_cos_sin['y'][op_num]:.6f} (expected : {expected_sin[op_num]})")
-    
-
-    
-    config.reset_FPGA(0.1, 0.0)
-"""    # cosine and sine of 30°
-    # cosine and sine of 150° (TODO after preprocessing)
-    # cosine and sine of -150° (TODO after preprocessing)
-    # cosine and sine of 900° (= 180°) (TODO after preprocessing)
-    # cosine and sine of 0°
+    # ---- 1. Cosine and sine ----
     angles = [30, 150, -150, 0]
     expected_cos = [0.866025, -0.866025, -0.866025, 1]
     expected_sin = [0.5, 0.5, -0.5, 0]
 
+    cos_builders = [
+        (lambda op_num, a=angle: run_pgm.make_operation_cos_sin(op_num, a))
+        for angle in angles
+    ]
+    result_cos_sin = run_all_in_batches(run_pgm, cos_builders)
+
     for i, angle in enumerate(angles):
-        cos_byte, cos, sin_byte, sin, z_byte, z = run_pgm.cosine_and_sine(angle)
+        cos = result_cos_sin["x"][i]
+        sin = result_cos_sin["y"][i]
+        z = result_cos_sin["z"][i]
         print(f"----- Cosine and sine of {angle}° -----")
-        if (abs(cos - expected_cos[i]) >= run_pgm.TOL):
+        print(f"Result cycle : {result_cos_sin['cycle_counter'][i]}")
+        if abs(cos - expected_cos[i]) >= run_pgm.TOL:
             print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
         print(f"cos({angle}°) = {cos:.6f} (expected : {expected_cos[i]})")
-        if (abs(sin - expected_sin[i]) >= run_pgm.TOL):
+        if abs(sin - expected_sin[i]) >= run_pgm.TOL:
             print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
         print(f"sin({angle}°) = {sin:.6f} (expected : {expected_sin[i]})")
         print(f"Final z value : {z}")
 
-    # arctan of 1
-    # arctan of 2
-    # arctan of -1
-    # arctan of -50 (TODO after preprocessing)
+    # ---- 2. Arctangent ----
     args = [1, 2, -1, -50]
-    expected_arctan = [45, 63.434948, -45, -88.854237] # TODO
+    expected_arctan = [45, 63.434948, -45, -88.854237]
+
+    arctan_builders = [
+        (lambda op_num, a=arg: run_pgm.make_operation_arctangent(op_num, a, 1))
+        for arg in args
+    ]
+    result_arctan = run_all_in_batches(run_pgm, arctan_builders)
 
     for i, arg in enumerate(args):
-        arctan_byte, arctan, y_byte, y = run_pgm.arctangent(arg, 1)
-        print(f"----- Arctangent of {angle}/1 -----")
-        if (abs(arctan - expected_arctan[i]) >= run_pgm.TOL):
+        arctan_deg = run_pgm.convert_from_radian(result_arctan["z"][i])
+        y = result_arctan["y"][i]
+        print(f"----- Arctangent of {arg}/1 -----")
+        print(f"Result cycle : {result_arctan['cycle_counter'][i]}")
+        if abs(arctan_deg - expected_arctan[i]) >= run_pgm.TOL:
             print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
-        print(f"arctan({arg}) = {arctan:.6f} (expected : {expected_arctan[i]})")
+        print(f"arctan({arg}) = {arctan_deg:.6f} (expected : {expected_arctan[i]})")
         print(f"Final y value : {y}")
 
-
-    # product of 0.5 and 0.5
-    # product of 0 and 1
-    # product of -1 and 0.5
-    # product of -0.6 and -0.7
-    # product of 12 and 0.75 (test the larger number format)
+    # ---- 3. Product ----
     factors_1 = [0.5, 0, -1, -0.6, 12]
     factors_2 = [0.5, 1, 0.5, -0.7, 0.5]
     expected_product = [0.25, 0, -0.5, 0.42, 6]
 
+    product_builders = [
+        (lambda op_num, f1=first, f2=second: run_pgm.make_operation_product(op_num, f1, f2))
+        for first, second in zip(factors_1, factors_2)
+    ]
+    result_product = run_all_in_batches(run_pgm, product_builders)
+
     for i, (first, second) in enumerate(zip(factors_1, factors_2)):
-        product_byte, product, z_byte, z = run_pgm.product(first, second)
+        product = result_product["y"][i]
+        z = result_product["z"][i]
         print(f"----- Product of {first} by {second} -----")
-        if (abs(product - expected_product[i]) >= run_pgm.TOL):
+        print(f"Result cycle : {result_product['cycle_counter'][i]}")
+        if abs(product - expected_product[i]) >= run_pgm.TOL:
             print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
         print(f"{first} * {second} = {product:.6f} (expected : {expected_product[i]})")
         print(f"Final z value : {z}")
 
-
-    # quotient of 0.5 over 1.5
-    # quotient of -0.5 over -0.25
-    # quotient of 0.3 over -1
-    # quotient of 1 over 0      # !! Expected : 2 (maximum value obtainable)
-    # quotient of 12 over 2     # !! Expected : 2 because of input restrictions
+    # ---- 4. Division ----
     nums = [0.5, -0.5, 0.3, 1, 12, 12]
     denums = [1.5, -0.25, -1, 0, 2, 12]
-    expected_quotient = [0.333333, 2, -0.3, 10000, 10000, 1.0]     # 10000 indicates value where the algorithm is bound to fail (the real obtained value will be 2, it is just to make it obvious)
+    expected_quotient = [0.333333, 2, -0.3, 10000, 10000, 1.0]
+
+    division_builders = [
+        (lambda op_num, n=num, d=denum: run_pgm.make_operation_division(op_num, n, d))
+        for num, denum in zip(nums, denums)
+    ]
+    result_division = run_all_in_batches(run_pgm, division_builders)
 
     for i, (num, denum) in enumerate(zip(nums, denums)):
-        quotient_byte, quotient, y_byte, y = run_pgm.division(num, denum)
+        quotient = result_division["z"][i]
+        y = result_division["y"][i]
         print(f"----- Division of {num} by {denum} -----")
-        if (abs(quotient - expected_quotient[i]) >= run_pgm.TOL):
+        print(f"Result cycle : {result_division['cycle_counter'][i]}")
+        if abs(quotient - expected_quotient[i]) >= run_pgm.TOL:
             print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
         print(f"{num} / {denum} = {quotient:.6f} (expected : {expected_quotient[i]})")
         print(f"Final y value : {y}")
 
-    # cosh and sinh of 0
-    # cosh and sinh of 0.5
-    # cosh and sinh of -0.5
+    # ---- 5. Cosh and sinh ----
     args = [0, 0.5, -0.5]
     expected_cosh = [1, 1.127626, 1.127626]
     expected_sinh = [0, 0.521095, -0.521095]
 
+    cosh_builders = [
+        (lambda op_num, a=arg: run_pgm.make_operation_cosh_sinh(op_num, a))
+        for arg in args
+    ]
+    result_cosh_sinh = run_all_in_batches(run_pgm, cosh_builders)
+
     for i, arg in enumerate(args):
-        cosh_byte, cosh, sinh_byte, sinh, z_byte, z = run_pgm.cosh_and_sinh(arg)
-        print(f"----- Cosh and sinh of {angle}° -----")
-        if (abs(cosh - expected_cosh[i]) >= 10**(-2)):
+        cosh = result_cosh_sinh["x"][i]
+        sinh = result_cosh_sinh["y"][i]
+        z = result_cosh_sinh["z"][i]
+        print(f"----- Cosh and sinh of {arg} -----")
+        print(f"Result cycle : {result_cosh_sinh['cycle_counter'][i]}")
+        if abs(cosh - expected_cosh[i]) >= run_pgm.TOL_HYPERBOLIC:
             print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
         print(f"cosh({arg}) = {cosh:.6f} (expected : {expected_cosh[i]})")
-        if (abs(sinh - expected_sinh[i]) >= 10**(-2)):
+        if abs(sinh - expected_sinh[i]) >= run_pgm.TOL_HYPERBOLIC:
             print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
         print(f"sinh({arg}) = {sinh:.6f} (expected : {expected_sinh[i]})")
         print(f"Final z value : {z}")
 
-
-    # arctanh of -0.6
-    # arctanh of 0.7
-    # sqrt of (3²-0²)/K_HYPERBOLIC
-    # sqrt of (1²-2²)/K_HYPERBOLIC (TODO : WHAT HAPPENS IF NEGATIVE NUMBER)
+    # ---- 6. Arctanh and sqrt_diff ----
     nums = [-0.21, 0.0, -0.6, 0.7, 0, 2]
     denums = [0.5, 0.5, 1, 1, 3, 1]
-    expected_arctanh = [-0.447692, 0.0, -0.693147, 0.867301, 0, 100000]     # TODO : what happens if num > denum (arctanh(x > 1))
-    expected_sqrt = [0.376523, 0.414890, 0.663825, 0.592583, 2.489345, 100000]  # TODO : what happens if num > denum (sqrt(x < 0))
+    expected_arctanh = [-0.447692, 0.0, -0.693147, 0.867301, 0, 100000]
+    expected_sqrt = [0.376523, 0.414890, 0.663825, 0.592583, 2.489345, 100000]
+
+    arctanh_builders = [
+        (lambda op_num, n=num, d=denum: run_pgm.make_operation_arctanh_and_sqrt(op_num, n, d))
+        for num, denum in zip(nums, denums)
+    ]
+    result_arctanh = run_all_in_batches(run_pgm, arctanh_builders)
 
     for i, (num, denum) in enumerate(zip(nums, denums)):
-        arctanh_byte, arctanh, sqrt_byte, sqrt, y_byte, y = run_pgm.arctanh_and_sqrt_diff(num, denum)
+        arctanh = result_arctanh["z"][i]
+        sqrt = result_arctanh["x"][i]
+        y = result_arctanh["y"][i]
         print(f"----- Arctanh of {num} over {denum} -----")
-        if (abs(arctanh - expected_arctanh[i]) >= run_pgm.TOL_HYPERBOLIC):
+        print(f"Result cycle : {result_arctanh['cycle_counter'][i]}")
+        if abs(arctanh - expected_arctanh[i]) >= run_pgm.TOL_HYPERBOLIC:
             print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
         print(f"arctanh({num} / {denum}) = {arctanh:.6f} (expected : {expected_arctanh[i]})")
-        if (abs(sqrt - expected_sqrt[i]) >= run_pgm.TOL_HYPERBOLIC):
+        if abs(sqrt - expected_sqrt[i]) >= run_pgm.TOL_HYPERBOLIC:
             print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
-        print(f"sqrt({denum}² - {num}²) / K_HYPERBOLIC = {sqrt:6f} (expected : {expected_sqrt[i]})")
-        print(f"Final y value : {y}")"""
+        print(f"sqrt({denum}² - {num}²) / K_HYPERBOLIC = {sqrt:.6f} (expected : {expected_sqrt[i]})")
+        print(f"Final y value : {y}")
 
-
-    # --- Final reset ----
+    # ---- Final reset ----
+    config.reset_FPGA(0.1, 0.0)
 
 
 if __name__ == "__main__":
     main()
-
-        

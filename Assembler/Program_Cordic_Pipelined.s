@@ -36,10 +36,10 @@ main:
 
 send_operations:
     @ Read one operation from SPI MOSI registers
-    LDR R1, [R0, #0x400]       @ Configuration
-    LDR R2, [R0, #0x404]       @ x_init
-    LDR R3, [R0, #0x408]       @ y_init
-    LDR R4, [R0, #0x40C]      @ z_init
+    LDR R1, [R5, #0]       @ Configuration
+    LDR R2, [R5, #4]       @ x_init
+    LDR R3, [R5, #8]       @ y_init
+    LDR R4, [R5, #12]      @ z_init
 
     @ Write configuration and inputs to CORDIC staging registers (cordic_x_init...)
     STR R1, [R0, #0x600]   @ Configuration
@@ -51,17 +51,13 @@ send_operations:
     STR R7, [R0, #0x610]
 
     @ Advance to the next group of 4 SPI words
-    @ ADD R5, R5, #16
-
-    @ Decrement operation counter
-    SUBS R6, R6, #1
-    @ BNE send_operations
+    ADD R5, R5, #16
 
     @ Read one operation from SPI MOSI registers
-    LDR R1, [R0, #0x410]       @ Configuration
-    LDR R2, [R0, #0x414]       @ x_init
-    LDR R3, [R0, #0x418]       @ y_init
-    LDR R4, [R0, #0x41C]      @ z_init
+    LDR R1, [R5, #0]       @ Configuration
+    LDR R2, [R5, #4]       @ x_init
+    LDR R3, [R5, #8]       @ y_init
+    LDR R4, [R5, #12]      @ z_init
 
     @ Write configuration and inputs to CORDIC staging registers (cordic_x_init...)
     STR R1, [R0, #0x600]   @ Configuration
@@ -71,12 +67,15 @@ send_operations:
 
     @ Push this operation into the input FIFO
     STR R7, [R0, #0x610]
+    
+    @ Advance to the next group of 4 SPI words
+    ADD R5, R5, #16
 
     @ Read one operation from SPI MOSI registers
-    LDR R1, [R0, #0x420]       @ Configuration
-    LDR R2, [R0, #0x424]       @ x_init
-    LDR R3, [R0, #0x428]       @ y_init
-    LDR R4, [R0, #0x42C]      @ z_init
+    LDR R1, [R5, #0]       @ Configuration
+    LDR R2, [R5, #4]       @ x_init
+    LDR R3, [R5, #8]       @ y_init
+    LDR R4, [R5, #12]      @ z_init
 
     @ Write configuration and inputs to CORDIC staging registers (cordic_x_init...)
     STR R1, [R0, #0x600]   @ Configuration
@@ -86,12 +85,15 @@ send_operations:
 
     @ Push this operation into the input FIFO
     STR R7, [R0, #0x610]
+    
+    @ Advance to the next group of 4 SPI words
+    ADD R5, R5, #16
 
     @ Read one operation from SPI MOSI registers
-    LDR R1, [R0, #0x430]       @ Configuration
-    LDR R2, [R0, #0x434]       @ x_init
-    LDR R3, [R0, #0x438]       @ y_init
-    LDR R4, [R0, #0x43C]      @ z_init
+    LDR R1, [R5, #0]       @ Configuration
+    LDR R2, [R5, #4]       @ x_init
+    LDR R3, [R5, #8]       @ y_init
+    LDR R4, [R5, #12]      @ z_init
 
     @ Write configuration and inputs to CORDIC staging registers (cordic_x_init...)
     STR R1, [R0, #0x600]   @ Configuration
