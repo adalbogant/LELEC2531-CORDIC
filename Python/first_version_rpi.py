@@ -46,7 +46,7 @@ class Configuration():
                     bytes_w[3] << 8 |
                     bytes_w[4] 
                 )
-        print(f"(without address) Sent to FPGA via SPI : {raw:32b}")
+        # print(f"(without address) Sent to FPGA via SPI : {raw:32b}")
         FromSPI = self.MySPI_FPGA.xfer2(ToSPI)
         sleep(sleep_duration)
 
@@ -411,7 +411,7 @@ def main():
 
     for i, arg in enumerate(args):
         cosh_byte, cosh, sinh_byte, sinh, z_byte, z, cycle = run_pgm.cosh_and_sinh(arg)
-        print(f"----- Cosh and sinh of {angle}° -----")
+        print(f"----- Cosh and sinh of {arg} -----")
         print(f"RESULT CYCLE : {cycle}")
         if (abs(cosh - expected_cosh[i]) >= 10**(-2)):
             print("!!!!!!!!!!!!!!!!! DIFFERENT RESULTS !!!!!!!!!!!!!!!!!")
